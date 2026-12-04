@@ -68,3 +68,4 @@ export async function wynnFetch(apiPath: string, query = ''): Promise<{ status: 
 
 export const wynnPlayer = (user: string) => wynnFetch(`/player/${encodeURIComponent(user.trim())}`, '?fullResult');
 export const wynnChar = (user: string, id: string) => wynnFetch(`/player/${encodeURIComponent(user)}/characters/${encodeURIComponent(id)}`);
+export const wynnAbilities = (user: string, id: string) => wynnFetch(`/player/${encodeURIComponent(user)}/characters/${encodeURIComponent(id)}/abilities`);

@@ -312,8 +312,95 @@ for (const prof of profiles) {
     await applyType('Reliks', 'relik');
     await applyType('Daggers', 'dagger');
   });
-  await step('items: loadout drawer', async () => { await page.goto(URL + '#/items'); await page.waitForSelector('.tiles'); await click('button:has-text("Loadout")'); await page.waitForSelector('.sheet'); }, {});
-  await page.keyboard.press('Escape'); await page.waitForTimeout(200);
+  // ---- My build: skill points, ability tree, gear picker, upgrades, builds ----
+  const closeSheet = async () => { await click('.sheet [aria-label="Close"]'); await page.waitForSelector('.sheet', { state: 'detached', timeout: 4000 }); };
+  const toHub = async () => { await page.goto(URL + '#/items/me'); await page.waitForSelector('.char-card'); };
+  await step('build: hub (skill points + 4 tiles, fits one screen)', async () => {
+    await page.goto(URL + '#/items'); await page.waitForSelector('.hub-page .tile'); await click('.my-build-btn'); await page.waitForSelector('.char-card');
+    if ((await hashOf(page)) !== '#/items/me') throw new Error('My build button went to ' + await hashOf(page));
+    const r = await page.evaluate(() => ({ sp: document.querySelectorAll('.sp-grid .sp').length, hidden: /hidden or not synced/.test(document.querySelector('.char-card').textContent), tiles: [...document.querySelectorAll('.tile .tile-title')].map(t => t.textContent) }));
+    if (!r.sp && !r.hidden) throw new Error('no skill points block');
+    for (const t of ['Ability tree', 'Gear', 'Upgrades', 'Builds']) if (!r.tiles.includes(t)) throw new Error('missing tile ' + t);
+    await shot('preview_mobile_build.png');
+  }, { hub: true });
+  await step('build: ability tree (synced, in-game grid)', async () => {
+    await toHub(); await tile('Ability tree'); await page.waitForSelector('.tree-board .tnode');
+    const r = await page.evaluate(() => { const b = document.querySelector('.tree-board').getBoundingClientRect(); const n = document.querySelectorAll('.tnode'); const on = document.querySelectorAll('.tnode[data-on="true"]'); const lit = document.querySelectorAll('.tconn[data-on="true"]');
+      const cols = new Set([...n].map(x => getComputedStyle(x).gridColumnStart)); return { w: b.width, l: b.left, r: b.right, vw: innerWidth, n: n.length, on: on.length, lit: lit.length, cols: cols.size, sub: document.querySelector('.ph .t-meta')?.textContent }; });
+    if (r.n < 80) throw new Error('tree has only ' + r.n + ' nodes');
+    if (r.l < 0 || r.r > r.vw) throw new Error('tree board off screen ' + JSON.stringify(r));
+    if (r.cols > 9) throw new Error('more than 9 columns');
+    if (!/abilities ·/.test(r.sub || '')) throw new Error('synced public tree not shown: ' + r.sub); // Salted's tree is public
+    if (/abilities ·/.test(r.sub) && (!r.on || !r.lit)) throw new Error('synced tree shows nothing unlocked ' + JSON.stringify(r));
+    await shot('preview_mobile_tree.png');
+    await click('.tnode[data-on="true"]', 0).catch(() => click('.tnode')); await page.waitForSelector('.sheet .abil-tip');
+    const tip = await page.evaluate(() => ({ t: document.querySelector('.abil-tip').textContent, html: document.querySelector('.abil-tip').innerHTML }));
+    if (tip.t.length < 20 || /<span style|&lt;/.test(tip.t)) throw new Error('ability tooltip text broken: ' + tip.t.slice(0, 60));
+  });
+  await step('build: ability sheet fits', async () => { await shot('preview_mobile_tree_node.png'); await closeSheet(); });
+  await step('build: ability tree grouped by archetype', async () => {
+    await click('.tree-tools .seg button:has-text("By archetype")'); await page.waitForSelector('.list-scroll .sec-h');
+    const g = await page.locator('.list-scroll .sec-h').count(); if (g < 3) throw new Error('expected archetype groups, got ' + g);
+    await shot('preview_mobile_tree_list.png');
+  });
+  await step('build: gear page (9 slots incl. 2 rings)', async () => {
+    await toHub(); await tile('Gear'); await page.waitForSelector('.gslot');
+    const labels = await page.locator('.gslot .t-label').allTextContents();
+    if (labels.length !== 9 || labels.filter(l => /ring/i.test(l)).length !== 2) throw new Error('slots: ' + labels.join(','));
+    if (await page.locator('.gslot[data-on="true"]').count()) { await click('button:has-text("Clear")'); }
+  });
+  await step('build: gear picker (weapon = class weapon, level-capped)', async () => {
+    await click('.gslot:has-text("Weapon")'); await page.waitForSelector('.sheet .picker-list .row');
+    const r = await page.evaluate(() => { const rows = [...document.querySelectorAll('.sheet .picker-list .row')]; return { n: rows.length, subs: [...new Set(rows.map(x => x.dataset.sub))], max: Math.max(...rows.map(x => +x.dataset.lvl)), cls: [...new Set(rows.map(x => x.dataset.cls).filter(Boolean))] }; });
+    const lvl = await page.evaluate(() => { const s = JSON.parse(localStorage.getItem('wynncodex.v1')); const c = s.sync.characters.find(c => c.id === s.sync.activeId) || s.sync.characters[0]; return { level: c.level, type: c.type.toLowerCase() }; });
+    const W = { warrior: 'spear', knight: 'spear', archer: 'bow', hunter: 'bow', mage: 'wand', darkwizard: 'wand', assassin: 'dagger', ninja: 'dagger', shaman: 'relik', skyseer: 'relik' }[lvl.type];
+    if (r.subs.length !== 1 || r.subs[0] !== W) throw new Error(`weapon picker shows ${r.subs} for ${lvl.type}`);
+    if (r.max > lvl.level) throw new Error(`item above level ${r.max} > ${lvl.level}`);
+    await shot('preview_mobile_gear_picker.png');
+    await closeSheet();
+  });
+  await step('build: search + equip a helmet (saved per character)', async () => {
+    await click('.gslot:has-text("Helmet")'); await page.waitForSelector('.sheet .picker-list .row');
+    await page.fill('.sheet input[name="gear-q"]', 'cap'); await page.waitForTimeout(300);
+    const subs = await page.evaluate(() => [...new Set([...document.querySelectorAll('.sheet .picker-list .row')].map(x => x.dataset.sub))]);
+    if (subs.length !== 1 || subs[0] !== 'helmet') throw new Error('helmet search shows ' + subs);
+    await click('.sheet .picker-list .row'); await page.waitForSelector('.sheet .mc-tip');
+    const card = await page.locator('.sheet .mc-tip').textContent(); if (!/Combat Lv\. Min/.test(card)) throw new Error('no requirements on item card');
+    await click('.sheet-foot button:has-text("Equip")'); await page.waitForSelector('.sheet', { state: 'detached' });
+    if (!(await page.locator('.gslot[data-on="true"]:has-text("Helmet")').count())) throw new Error('helmet not equipped');
+    const saved = await page.evaluate(() => { const s = JSON.parse(localStorage.getItem('wynncodex.v1')); return Object.entries(s.gear || {}).map(([k, v]) => [k, Object.keys(v)]); });
+    if (!saved.some(([k, v]) => k.includes(':') && v.includes('helmet'))) throw new Error('gear not saved per character: ' + JSON.stringify(saved));
+    await shot('preview_mobile_gear.png');
+  });
+  await step('build: upgrades (real items with reasons)', async () => {
+    await toHub(); await tile('Upgrades'); await page.waitForSelector('.up-row');
+    const r = await page.evaluate(() => [...document.querySelectorAll('.up-row')].slice(0, 6).map(x => ({ name: x.querySelector('.t-row').textContent, why: x.querySelectorAll('.t-rowmeta').length })));
+    if (r.some(x => x.why < 2)) throw new Error('upgrade without reasons ' + JSON.stringify(r));
+    const known = await page.evaluate(async names => { const it = await (await fetch('data/items.json')).json(); const s = new Set(it.map(i => i.n)); return names.filter(n => !s.has(n)); }, r.map(x => x.name));
+    if (known.length) throw new Error('unknown items suggested ' + known);
+    await shot('preview_mobile_upgrades.png');
+    await click('.up-row'); await page.waitForSelector('.sheet .mc-tip'); await closeSheet();
+  });
+  await step('build: builds class hub', async () => { await page.goto(URL + '#/items/me/builds'); await page.waitForSelector('.hub-page .tile'); const n = await page.locator('.tile').count(); if (n !== 5) throw new Error('class tiles ' + n); }, { hub: true });
+  await step('build: class builds list with sources', async () => {
+    await tile('Shaman'); await page.waitForSelector('.list-scroll .row');
+    const t = await page.locator('.pane-list').first().textContent(); if (!/Wynncraft forums/.test(t) || !/Leveling loadouts/i.test(t)) throw new Error('missing source note / sections');
+    await shot('preview_mobile_builds.png');
+  });
+  await step('build: build detail -> use as my gear', async () => {
+    await click('.list-scroll .row', 0); await page.waitForSelector('button:has-text("Use as my gear")');
+    const d = await page.evaluate(() => ({ src: [...document.querySelectorAll('.pane-detail a')].map(a => a.href), rows: document.querySelectorAll('.pane-detail .row').length }));
+    if (!d.src.some(h => h.startsWith('https://forums.wynncraft.com/'))) throw new Error('no forum source link');
+    if (!d.src.some(h => /wynnbuilder/.test(h))) throw new Error('no WynnBuilder link');
+    if (d.rows < 8) throw new Error('build lists ' + d.rows + ' items');
+    await shot('preview_mobile_build_detail.png');
+    await click('button:has-text("Use as my gear")'); await page.waitForSelector('.gslot');
+    const n = await page.locator('.gslot[data-on="true"]').count(); if (n < 8) throw new Error('loaded only ' + n + ' slots');
+  });
+  await step('build: gear is in the journal backup, tokens are not', async () => {
+    const r = await page.evaluate(() => { const s = localStorage.getItem('wynncodex.v1'); return { gear: /"gear":\{/.test(s), tok: /token|Bearer/i.test(s) }; });
+    if (!r.gear) throw new Error('gear missing from journal state'); if (r.tok) throw new Error('token-like data in journal');
+  });
 
   // ---- Sync popover (saved username -> straight to character choice) ----
   await page.goto(URL + '#/quests'); await page.waitForSelector('.who');
@@ -635,5 +722,9 @@ walk(DIST);
 if (found.length) { console.log('EXTERNAL ORIGINS IN DIST html/css/js:'); for (const x of found.slice(0, 20)) console.log(' -', x); fails.push('external origins in dist: ' + found.length); }
 else console.log('external origins in dist html/css/js: none (w3.org / react error-decoder strings only)');
 console.log(`checks run: ${checks}`);
+{ const fs = await import('node:fs'); const it = new Set(JSON.parse(fs.readFileSync('/workspace/wynncraft-wiki/public/data/items.json')).map(i => i.n)); const B = JSON.parse(fs.readFileSync('/workspace/wynncraft-wiki/public/data/builds.json')).builds;
+  const bad = B.flatMap(b => [...Object.values(b.items || {}), ...(b.mythic ? [b.mythic] : [])].filter(n => !it.has(n)).map(n => `${b.id}: ${n}`)); checks++;
+  if (bad.length) fails.push('builds.json names not in item DB: ' + bad.slice(0, 5).join(', '));
+  if (B.some(b => !/^https:\/\/forums\.wynncraft\.com\//.test(b.url))) fails.push('build without forum source'); }
 console.log(fails.length ? 'FAILS:\n' + fails.map(f => ' - ' + f).join('\n') : 'ALL PASS');
 process.exit(fails.length ? 1 : 0);

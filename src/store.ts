@@ -7,7 +7,8 @@ export type State = {
   notes: Record<string, string>;
   dungeons: Record<string, boolean>;
   discoveries: Record<string, boolean>;
-  loadout: Record<string, string>;
+  loadout: Record<string, string>; // legacy single loadout (pre per-character gear); used as the fallback for 'manual'
+  gear?: Record<string, Record<string, string>>; // per character: key -> slot -> item name
   level: number;
   sync?: Sync;
   open: Record<string, boolean>;
@@ -29,6 +30,12 @@ export function useStore<T>(sel: (s: State) => T): T {
 }
 export const activeChar = (s: State) => s.sync?.characters.find(c => c.id === s.sync?.activeId) || s.sync?.characters[0];
 export const myLevel = (s: State) => activeChar(s)?.level || s.level || 0;
+/** Gear is saved per character (journal + backup); without a synced character it uses one manual set. */
+export const gearKey = (s: State) => { const c = activeChar(s); return c && s.sync ? `${(s.sync.uuid || s.sync.username).toLowerCase()}:${c.id}` : 'manual'; };
+const NO_GEAR: Record<string, string> = {};
+export const gearOf = (s: State) => s.gear?.[gearKey(s)] ?? (gearKey(s) === 'manual' ? s.loadout || NO_GEAR : NO_GEAR);
+export function setGear(next: Record<string, string>) { setState(s => ({ gear: { ...(s.gear || {}), [gearKey(s)]: next } })); }
+export function equipSlot(slot: string, name: string) { const g = { ...gearOf(getState()) }; if (name) g[slot] = name; else delete g[slot]; setGear(g); }
 
 export function useJSON<T>(url: string, enabled = true): T | null {
   const [d, setD] = useState<T | null>(null);

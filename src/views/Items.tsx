@@ -1,25 +1,27 @@
 import { asset } from '../asset';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useData } from '../data';
-import { back, enc, getState, go, setState, useStore } from '../store';
+import { activeChar, back, enc, equipSlot, gearOf, getState, go, useStore } from '../store';
+import CharacterView from './Character';
+import { classImg } from '../components/Sync';
 import type { Item, Range } from '../types';
 import { cap, idLabel, norm, RARITY, RARITY_ORDER, toast } from '../util';
 import Icon from '../components/Icon';
 import Sheet from '../components/Modal';
 import Ico from '../components/Ico';
 import { Browse, Detail, ListRow, PageHeader, Tile, Tiles } from '../components/Hub';
-const SLOTS = [
+export const SLOTS = [
   { k: 'helmet', label: 'Helmet', match: (i: Item) => i.s === 'helmet' }, { k: 'chestplate', label: 'Chestplate', match: (i: Item) => i.s === 'chestplate' },
   { k: 'leggings', label: 'Leggings', match: (i: Item) => i.s === 'leggings' }, { k: 'boots', label: 'Boots', match: (i: Item) => i.s === 'boots' },
   { k: 'ring1', label: 'Ring', match: (i: Item) => i.s === 'ring' }, { k: 'ring2', label: 'Ring', match: (i: Item) => i.s === 'ring' },
   { k: 'bracelet', label: 'Bracelet', match: (i: Item) => i.s === 'bracelet' }, { k: 'necklace', label: 'Necklace', match: (i: Item) => i.s === 'necklace' },
   { k: 'weapon', label: 'Weapon', match: (i: Item) => i.t === 'weapon' },
 ];
-const ELEM: Record<string, string> = { earth: '#00aa00', thunder: '#ffff55', water: '#55ffff', fire: '#ff5555', air: '#ffffff', neutral: '#ffaa00' };
-const ELEM_SYM: Record<string, string> = { earth: '✤', thunder: '✦', water: '❉', fire: '✹', air: '❋', neutral: '✣' };
+export const ELEM: Record<string, string> = { earth: '#00aa00', thunder: '#ffff55', water: '#55ffff', fire: '#ff5555', air: '#ffffff', neutral: '#ffaa00' };
+export const ELEM_SYM: Record<string, string> = { earth: '✤', thunder: '✦', water: '❉', fire: '✹', air: '❋', neutral: '✣' };
 const rk = (r: string) => { const i = RARITY_ORDER.indexOf(r); return i < 0 ? 99 : i; };
 const tk = (t: string) => ['weapon', 'armour', 'accessory'].includes(t) ? 0 : t === 'ingredient' ? 2 : 1;
-const val = (v: number | Range) => (typeof v === 'number' ? v : v.max ?? v.raw);
+export const val = (v: number | Range) => (typeof v === 'number' ? v : v.max ?? v.raw);
 
 type Cat = { k: string; label: string; t: string; s?: string };
 const CATS: Cat[] = [
@@ -31,7 +33,7 @@ const CATS: Cat[] = [
   { k: 'tome', label: 'Tomes', t: 'tome' }, { k: 'charm', label: 'Charms', t: 'charm' }, { k: 'ingredient', label: 'Ingredients', t: 'ingredient' },
   { k: 'material', label: 'Materials', t: 'material' }, { k: 'tool', label: 'Tools', t: 'tool' },
 ];
-const catOf = (i: Item) => CATS.find(c => c.t === i.t && (!c.s || c.s === i.s))?.k || 'all';
+export const catOf = (i: Item) => CATS.find(c => c.t === i.t && (!c.s || c.s === i.s))?.k || 'all';
 const GROUPS: { label: string; keys: string[] }[] = [
   { label: 'Weapons', keys: ['spear', 'bow', 'wand', 'dagger', 'relik'] },
   { label: 'Armour', keys: ['helmet', 'chestplate', 'leggings', 'boots'] },
@@ -92,12 +94,16 @@ function FilterSheet({ items, q, initial, onApply, onClose }: { items: Item[] | 
   );
 }
 export default function Items({ parts }: { parts: string[] }) {
+  if (parts[0] === 'me') return <CharacterView parts={parts.slice(1)} />;
+  return <Catalog parts={parts} />;
+}
+function Catalog({ parts }: { parts: string[] }) {
   const { items, loadItems } = useData(); useEffect(loadItems, []);
-  const [q, setQ] = useState(''); const [rar, setRar] = useState(''); const [lvI, setLvI] = useState(0); const [gear, setGear] = useState(false); const [filt, setFilt] = useState(false);
+  const [q, setQ] = useState(''); const [rar, setRar] = useState(''); const [lvI, setLvI] = useState(0); const [filt, setFilt] = useState(false);
   const itemName = parts[0] === 'c' ? parts[2] : parts[0];
   const item = useMemo(() => itemName && items ? items.find(i => i.n === itemName) : undefined, [itemName, items]);
   let cat = parts[0] === 'c' ? parts[1] : item ? catOf(item) : undefined;
-  const equipped = Object.values(useStore(s => s.loadout)).filter(Boolean).length;
+  const equipped = Object.values(useStore(gearOf)).filter(Boolean).length; const me = useStore(activeChar);
   const catDef = CATS.find(c => c.k === cat);
   const list = useMemo(() => {
     if (!items) return [];
@@ -136,11 +142,10 @@ export default function Items({ parts }: { parts: string[] }) {
     return (
       <div className="page hub-page">
         <PageHeader icon="items" title="Items & Builds" sub={items ? `${items.length.toLocaleString()} items` : 'Loading item database…'}
-          right={<button className="btn btn-gold" onClick={() => setGear(true)}><Icon n="sword" s={16} />Loadout{equipped ? <span className="ml-1 px-1.5 bg-black/20 text-xs">{equipped}/9</span> : null}</button>} />
+          right={<button className="btn btn-gold my-build-btn" onClick={() => go('/items/me')}>{me ? <img src={classImg(me.type)} className="pixel h-5 w-4 object-contain object-top" alt="" /> : <Icon n="sword" s={16} />}My build{equipped ? <span className="ml-1 px-1.5 bg-black/20 text-xs">{equipped}/9</span> : null}</button>} />
         <Tiles cols={3} dcols={4} fit={false}>
           {CATS.map(c => <Tile compact stack key={c.k} icon={<img src={asset(`assets/ico-t-${c.k}.png`)} className="ico" alt="" />} title={c.label} meta={items ? `${items.filter(i => i.t === c.t && (!c.s || i.s === c.s)).length.toLocaleString()}` : '…'} onClick={() => { clear(); go(`/items/c/${c.k}`); }} />)}
         </Tiles>
-        {gear && <Loadout onClose={() => setGear(false)} />}
       </div>
     );
   }
@@ -169,15 +174,15 @@ export default function Items({ parts }: { parts: string[] }) {
     </>
   );
   const slots = item ? SLOTS.filter(s => s.match(item)) : [];
-  const equip = () => { if (!item) return; const lo = getState().loadout; const free = slots.find(s => !lo[s.k]) || slots[0]; setState(s => ({ loadout: { ...s.loadout, [free.k]: item.n } })); toast(`Equipped ${item.n} → ${free.label}`); setGear(true); };
+  const equip = () => { if (!item) return; const lo = gearOf(getState()); const free = slots.find(s => !lo[s.k]) || slots[0]; equipSlot(free.k, item.n); const c = activeChar(getState()); toast(`Equipped ${item.n} → ${free.label}${c ? ` (${cap(c.type.toLowerCase())} Lv ${c.level})` : ''}`); };
   const detail = item && (
     <Detail onBack={() => back(parent)} label={title}>
       <div className="max-w-[460px] w-full mx-auto"><ItemCard i={item} />
-        <div className="flex flex-wrap gap-2 mt-4">{slots.length > 0 && <button className="btn btn-gold" onClick={equip}><Icon n="sword" s={16} />Equip to loadout</button>}</div>
+        <div className="flex flex-wrap gap-2 mt-4">{slots.length > 0 && <button className="btn btn-gold" onClick={equip}><Icon n="sword" s={16} />Equip</button>}{slots.length > 0 && <button className="btn" onClick={() => go('/items/me/gear')}>My gear</button>}</div>
       </div>
     </Detail>
   );
-  return <div className="page"><Browse list={listPane} detail={detail} hasDetail={!!item} />{gear && <Loadout onClose={() => setGear(false)} />}{sheet}</div>;
+  return <div className="page"><Browse list={listPane} detail={detail} hasDetail={!!item} />{sheet}</div>;
 }
 export function ItemCard({ i, onClick, compact }: { i: Item; onClick?: () => void; compact?: boolean }) {
   const color = RARITY[i.r] || '#fff';
@@ -200,49 +205,5 @@ export function ItemCard({ i, onClick, compact }: { i: Item; onClick?: () => voi
       {!compact && i.lore && <div className="mt-2 text-xs italic gray leading-relaxed">{i.lore}</div>}
       {i.prof && <div className="mt-1 text-xs muted">Used in: {i.prof.map(cap).join(', ')}</div>}
     </div>
-  );
-}
-const useStoreSnapshot = () => getState().loadout;
-function Loadout({ onClose }: { onClose: () => void }) {
-  const { items } = useData(); const loadout = useStore(s => s.loadout);
-  const byName = useMemo(() => new Map((items || []).map(i => [i.n, i])), [items]);
-  const [pick, setPick] = useState<string | null>(null); const [pq, setPq] = useState('');
-  const eq = SLOTS.map(s => ({ ...s, item: loadout[s.k] ? byName.get(loadout[s.k]) : undefined }));
-  const totals = useMemo(() => {
-    const t: Record<string, number> = {};
-    for (const { item } of eq) if (item) { for (const [k, v] of Object.entries(item.base || {})) if (!/Damage/.test(k)) t[k] = (t[k] || 0) + val(v); for (const [k, v] of Object.entries(item.ids || {})) t[k] = (t[k] || 0) + val(v); }
-    return Object.entries(t).filter(([, v]) => v).sort((a, b) => (a[0].startsWith('base') ? -1 : 0) - (b[0].startsWith('base') ? -1 : 0) || Math.abs(b[1]) - Math.abs(a[1]));
-  }, [loadout, byName]);
-  const req = useMemo(() => { const r: Record<string, number> = { level: 0 }; for (const { item } of eq) if (item?.req) for (const [k, v] of Object.entries(item.req)) if (typeof v === 'number') r[k] = Math.max(r[k] || 0, v); return r; }, [loadout, byName]);
-  const slot = SLOTS.find(s => s.k === pick);
-  const options = useMemo(() => slot && items ? items.filter(i => slot.match(i) && (!pq || norm(i.n).includes(norm(pq)))).sort((a, b) => b.l - a.l).slice(0, 80) : [], [slot, items, pq]);
-  return (
-    <Sheet label="Gear loadout" variant="drawer" width={520} onClose={onClose}>
-      <aside>
-        <div className="sticky top-0 z-10 navbar px-5 h-16 flex items-center justify-between"><h2 className="t-page !text-[1.125rem]">Gear Loadout</h2><div className="flex gap-2"><button className="btn btn-ghost text-xs" onClick={() => setState(() => ({ loadout: {} }))}>Clear</button><button className="btn !p-2" onClick={onClose}><Icon n="x" /></button></div></div>
-        <div className="p-5 grid gap-5">
-          <div className="grid grid-cols-3 gap-2.5">
-            {eq.map(s => <button key={s.k} onClick={() => { setPick(s.k); setPq(''); }} className="panel-flat p-3 text-left min-h-[82px] hover:bg-[var(--surface3)]" style={s.item ? { outline: `2px solid ${RARITY[s.item.r]}` } : pick === s.k ? { outline: '2px solid var(--gold)' } : {}}>
-              <div className="text-[10px] uppercase tracking-[.16em] font-semibold text-[var(--ink3)]">{s.label}</div>
-              {s.item ? <><div className="font-semibold text-sm mt-1 leading-tight" style={{ color: RARITY[s.item.r] }}>{s.item.n}</div><div className="text-[11px] text-[var(--ink3)] mt-0.5">Lv {s.item.l}</div></> : <div className="text-sm text-[var(--ink3)] mt-1">+ Empty</div>}
-            </button>)}
-          </div>
-          {slot && (
-            <div className="panel p-4 fade-in">
-              <div className="flex items-center justify-between mb-3"><div className="font-display text-[var(--gold)]">Choose {slot.label}</div>{loadout[slot.k] && <button className="text-xs text-[var(--danger)]" onClick={() => setState(s => ({ loadout: { ...s.loadout, [slot.k]: '' } }))}>Unequip</button>}</div>
-              <input className="input mb-2" autoFocus placeholder={`Search ${slot.label.toLowerCase()}s`} value={pq} onChange={e => setPq(e.target.value)} />
-              <div className="max-h-64 overflow-y-auto grid">{options.map(i => <button key={`${i.n}|${i.t}|${i.s || ''}|${i.l}|${i.r}`} className="qrow !py-2" onClick={() => { setState(s => ({ loadout: { ...s.loadout, [slot.k]: i.n } })); setPick(null); }}><span className="mono text-xs text-[var(--ink3)] w-8">{i.l}</span><span className="font-semibold text-sm flex-1 truncate" style={{ color: RARITY[i.r] }}>{i.n}</span><span className="text-xs text-[var(--ink3)]">{cap(i.s)}</span></button>)}</div>
-            </div>
-          )}
-          <div className="panel p-5">
-            <div className="flex items-center justify-between mb-3"><h3 className="dh-sec">Build Totals</h3><span className="chip">Requires Lv. {req.level || 0}</span></div>
-            <div className="flex flex-wrap gap-2 mb-4">{['strength', 'dexterity', 'intelligence', 'defence', 'agility'].map(k => <span key={k} className="chip">{cap(k).slice(0, 3)} <b className="text-[var(--ink)]">{req[k] || 0}</b></span>)}</div>
-            {totals.length === 0 ? <p className="text-sm text-[var(--ink3)]">Equip items to see your combined stats.</p> :
-              <div className="grid gap-1 text-sm">{totals.map(([k, v]) => { const { label, pct } = idLabel(k); const bad = /Cost/.test(label) ? v > 0 : v < 0; return <div key={k} className="flex justify-between border-b border-[var(--goldfaint)] py-1"><span className="text-[var(--ink2)]">{label}</span><span className="mono font-semibold" style={{ color: bad ? 'var(--danger)' : 'var(--emerald)' }}>{v > 0 ? '+' : ''}{v.toLocaleString()}{pct ? '%' : ''}</span></div>; })}</div>}
-            <p className="text-[11px] text-[var(--ink3)] mt-3">Identifications use their maximum roll.</p>
-          </div>
-        </div>
-      </aside>
-    </Sheet>
   );
 }

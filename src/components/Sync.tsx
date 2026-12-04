@@ -1,22 +1,21 @@
-import { wynnPlayer, wynnChar } from '../wynn';
+import { wynnPlayer, wynnChar, wynnAbilities } from '../wynn';
 import { authNotice, primaryProfile, useAuth, type Profile } from '../auth';
 import { SignInButton, SignInPanel, SignedInLine } from './Account';
 import { asset } from '../asset';
 import { useEffect, useRef, useState } from 'react';
-import { getState, setState, useStore } from '../store';
+import { getState, go, setState, useStore } from '../store';
 import { useData } from '../data';
-import type { Character, Sync, SyncReport } from '../types';
+import type { CharAbilities, Character, Sync, SyncReport } from '../types';
 import { cap, scoreSync, toast } from '../util';
 import Icon from './Icon';
 import { Collapse } from './Disclose';
 import Sheet from './Modal';
 import { Tile, Tiles } from './Hub';
 
-export const classImg = (t: string) => {
-  const k = t.toLowerCase();
-  const m: Record<string, string> = { knight: 'warrior', darkwizard: 'mage', hunter: 'archer', ninja: 'assassin', skyseer: 'shaman' };
-  return asset(`assets/class-${m[k] || k}.png`);
-};
+const RESKIN: Record<string, string> = { knight: 'warrior', darkwizard: 'mage', hunter: 'archer', ninja: 'assassin', skyseer: 'shaman' };
+/** Base class for a character type (reskins map to their base class). */
+export const classKey = (t: string) => { const k = (t || '').toLowerCase(); return RESKIN[k] || k; };
+export const classImg = (t: string) => asset(`assets/class-${classKey(t)}.png`);
 
 const modes = (g: any): string[] => {
   if (!g) return [];
@@ -44,6 +43,21 @@ async function fetchChar(username: string, id: string): Promise<any | null> {
   } catch { return null; }
 }
 
+/** Unlocked ability-tree nodes (character_build_access). Hidden/denied -> { hidden: true }; network trouble -> undefined (keep what we had). */
+export async function fetchAbilities(user: string, id: string): Promise<CharAbilities | undefined> {
+  try {
+    const { status, data } = await wynnAbilities(user, id);
+    if (status === 200 && Array.isArray(data)) {
+      const ids: string[] = [], links: string[] = [];
+      for (const n of data) { if (n?.type === 'ability' && n.meta?.id) ids.push(String(n.meta.id)); else if (n?.type === 'connector' && n.coordinates) links.push(`${n.coordinates.x},${n.coordinates.y}`); }
+      return { ids, links, at: Date.now() };
+    }
+    if (status === 403 || status === 401 || status === 200) return { ids: [], links: [], at: Date.now(), hidden: true };
+  } catch { /* keep previous */ }
+  return undefined;
+}
+const withAbil = (c: Character, a: CharAbilities | undefined, prev?: Character) => ({ ...c, ...(a ? { abilities: a } : prev?.abilities ? { abilities: prev.abilities } : {}) });
+
 export async function fetchPlayer(username: string, wiki: { name: string; title: string }[]): Promise<Sync> {
   const { status, data: d } = await wynnPlayer(username);
   if (status === 404) throw new Error('Player not found');
@@ -54,8 +68,10 @@ export async function fetchPlayer(username: string, wiki: { name: string; title:
   const activeId = characters.find(c => c.id === d.activeCharacter)?.id || characters[0]?.id;
   // Refresh the active character from the dedicated endpoint so quest lists apply immediately
   if (activeId) {
-    const c = await fetchChar(d.username, activeId);
-    if (c) characters = characters.map(ch => ch.id === activeId ? asChar(ch.id, { ...ch, ...c, quests: c.quests ?? ch.quests, dungeons: c.dungeons ?? { list: ch.dungeons }, raids: c.raids ?? { list: ch.raids } }) : ch);
+    const who = d.username;
+    const [c, ab] = await Promise.all([fetchChar(who, activeId), fetchAbilities(who, activeId)]);
+    const prev = getState().sync; const old = prev && (prev.uuid === d.uuid || prev.username === d.username) ? prev.characters.find(x => x.id === activeId) : undefined;
+    characters = characters.map(ch => ch.id === activeId ? withAbil(c ? asChar(ch.id, { ...ch, ...c, quests: c.quests ?? ch.quests, dungeons: c.dungeons ?? { list: ch.dungeons }, raids: c.raids ?? { list: ch.raids } }) : ch, ab, old) : ch);
   }
   const report = buildReport(characters, activeId, false, wiki);
   return { username: d.username, uuid: d.uuid, rank: d.supportRank || d.rank, fetchedAt: Date.now(), characters, activeId, merge: false, report };
@@ -68,6 +84,16 @@ export async function syncOwn(profile: Profile, wiki: { name: string; title: str
   const ch = s.characters.find(c => c.id === s.activeId) || s.characters[0];
   toast(`Synced ${s.report?.matched ?? ch?.quests.length ?? 0} quests from ${cap(ch?.type.toLowerCase())} Lv ${ch?.level}`);
   return s;
+}
+/** Re-read skill points + ability tree for the active character (Character page "Sync" button). */
+export async function refreshBuild(): Promise<Character | undefined> {
+  const s0 = getState().sync; const c = s0 && (s0.characters.find(x => x.id === s0.activeId) || s0.characters[0]); if (!s0 || !c) return;
+  const [fresh, ab] = await Promise.all([fetchChar(s0.username, c.id), fetchAbilities(s0.username, c.id)]);
+  let next = fresh ? asChar(c.id, { ...c, ...fresh, quests: fresh.quests ?? c.quests, dungeons: fresh.dungeons ?? { list: c.dungeons }, raids: fresh.raids ?? { list: c.raids } }) : c;
+  next = withAbil(next, ab, c);
+  setState(s => s.sync && s.sync.username === s0.username ? { sync: { ...s.sync, characters: s.sync.characters.map(x => x.id === next.id ? next : x) } } : {});
+  if (!fresh && !ab) throw new Error('Could not reach the Wynncraft API');
+  return next;
 }
 /** Is this synced profile one of the signed-in account's own linked players? */
 export const isOwn = (sync: Sync | undefined, profiles: Profile[] = []) =>
@@ -87,8 +113,9 @@ const isFine = () => matchMedia('(hover: hover) and (pointer: fine)').matches;
 /** Fetch the chosen character again and make it the active one (updates quest state + toast). */
 export async function applyChar(c: Character, username: string, wiki: { name: string; title: string }[]) {
   let next = c;
-  const fresh = await fetchChar(username, c.id);
+  const [fresh, ab] = await Promise.all([fetchChar(username, c.id), fetchAbilities(username, c.id)]);
   if (fresh) next = asChar(c.id, { ...c, ...fresh, quests: fresh.quests ?? c.quests });
+  next = withAbil(next, ab, c);
   setState(s => {
     const characters = (s.sync?.characters || []).map(x => x.id === next.id ? next : x);
     const report = buildReport(characters, next.id, !!s.sync?.merge, wiki);
@@ -198,6 +225,7 @@ export default function SyncModal({ onClose }: { onClose: () => void }) {
             </div>
           )}
           <CharTiles chars={chars} activeId={sync!.activeId} busyId={picking} onPick={pick} merge={!!sync!.merge} onMerge={toggleMerge} />
+          <button type="button" className="btn w-full justify-center" onClick={() => { onClose(); go('/items/me'); }}><Icon n="sword" s={15} />Skills, ability tree & gear</button>
           <div className="sync-foot">
             <button type="button" className="ml-auto t-meta underline" onClick={() => setReportOpen(o => !o)} aria-expanded={reportOpen}>{report ? `${report.matched}/${report.api} matched` : 'Report'}</button>
             <button type="button" className="t-meta underline" onClick={() => { setEdit(true); setName(''); setErr(''); }}>{signed ? 'Other player' : 'Different name'}</button>

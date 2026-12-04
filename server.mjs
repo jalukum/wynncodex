@@ -9,12 +9,12 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '
 const cache = new Map();
 http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x');
-  const m = url.pathname.match(/^\/api\/player\/([A-Za-z0-9_]{1,16})(?:\/characters(?:\/([0-9a-fA-F-]{8,36}))?)?$/);
+  const m = url.pathname.match(/^\/api\/player\/([A-Za-z0-9_-]{1,36})(?:\/characters(?:\/([0-9a-fA-F-]{8,36})(\/abilities)?)?)?$/);
   if (m) {
     try {
       const user = m[1], id = m[2];
       const upstream = id
-        ? `https://api.wynncraft.com/v3/player/${encodeURIComponent(user)}/characters/${encodeURIComponent(id)}`
+        ? `https://api.wynncraft.com/v3/player/${encodeURIComponent(user)}/characters/${encodeURIComponent(id)}${m[3] ? '/abilities' : ''}`
         : url.pathname.endsWith('/characters')
           ? `https://api.wynncraft.com/v3/player/${encodeURIComponent(user)}/characters`
           : `https://api.wynncraft.com/v3/player/${encodeURIComponent(user)}?fullResult`;

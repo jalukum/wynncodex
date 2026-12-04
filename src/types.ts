@@ -8,7 +8,9 @@ export type DiscoveryRegion = { region: string; blurb: string; discoveries: Disc
 export type LevelBracket = { range: string; min: number; max: number; spots: { text: string; places: string[]; coords: Coords[] }[] };
 export type Range = { min: number; raw: number; max: number };
 export type Item = { ic?: string; n: string; t: string; s?: string; r: string; l: number; c?: string; req?: Record<string, any>; el?: string[]; as?: string; dps?: number; ps?: number; base?: Record<string, number | Range>; ids?: Record<string, number | Range>; lore?: string; mt?: string[]; dr?: string; rs?: string; prof?: string[]; tier?: number };
-export type Character = { id: string; type: string; nickname?: string | null; level: number; totalLevel?: number; quests: string[]; dungeons: Record<string, number>; raids: Record<string, number>; discoveries?: number; gamemode?: string[]; contentCompletion?: number; skillPoints?: Record<string, number> };
+export type Character = { id: string; type: string; nickname?: string | null; level: number; totalLevel?: number; quests: string[]; dungeons: Record<string, number>; raids: Record<string, number>; discoveries?: number; gamemode?: string[]; contentCompletion?: number; skillPoints?: Record<string, number>; abilities?: CharAbilities };
+/** Unlocked ability-tree nodes for a character (GET /v3/player/{uuid}/characters/{id}/abilities). `hidden` = privacy setting or scope denied. */
+export type CharAbilities = { ids: string[]; links: string[]; at: number; hidden?: boolean };
 export type SyncReport = { api: number; matched: number; unmatched: string[] };
 export type Sync = { username: string; uuid?: string; own?: boolean; rank?: string; fetchedAt: number; characters: Character[]; activeId?: string; merge?: boolean; report?: SyncReport };
 
