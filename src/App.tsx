@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
 import { DataProvider } from './data';
 import { useRoute, useStore } from './store';
 import Header, { BottomTabs } from './components/Header';
@@ -10,6 +10,7 @@ import Items from './views/Items';
 import Dungeons from './views/Dungeons';
 import Discoveries from './views/Discoveries';
 import Leveling from './views/Leveling';
+const MapView = lazy(() => import('./views/Map'));
 export default function App() {
   const theme = useStore(s => s.theme);
   useEffect(() => { document.documentElement.dataset.theme = theme; }, [theme]);
@@ -21,6 +22,7 @@ function renderView(section: string, parts: string[]) {
   if (section === 'dungeons') return <Dungeons parts={parts} />;
   if (section === 'discoveries') return <Discoveries parts={parts} />;
   if (section === 'leveling') return <Leveling parts={parts} />;
+  if (section === 'map') return <Suspense fallback={<div className="map-view" />}><MapView parts={parts} /></Suspense>;
   return <Quests parts={parts} />;
 }
 function ViewStage() {
@@ -42,7 +44,7 @@ function ViewStage() {
   return (
     <>
       {leave && leave !== curr && (
-        <div className="view-layer is-leave is-tab" aria-hidden>{renderView(leave, snap.current[leave] || [])}</div>
+        <div className="view-layer is-leave is-tab" aria-hidden>{leave === 'map' ? <div className="map-view map-ghost" /> : renderView(leave, snap.current[leave] || [])}</div>
       )}
       <div className={`view-layer${leave ? ' is-enter is-tab' : ''}`} key={curr}>
         {renderView(curr, parts)}

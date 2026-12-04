@@ -7,17 +7,20 @@
     "scrape": "node scripts/scrape.mjs",
     "dev": "vite",
     "build": "tsc -b && vite build",
-    "start": "node server.mjs"
+    "start": "node server.mjs",
+    "scrape:map": "node scripts/scrape-map.mjs"
   },
   "dependencies": {
     "@fontsource/cinzel": "^5.3.0",
     "@fontsource/inter": "^5.3.0",
     "@fontsource/jetbrains-mono": "^5.3.0",
     "@fontsource/vt323": "^5.3.0",
+    "leaflet": "^1.9.4",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
   },
   "devDependencies": {
+    "@types/leaflet": "1.9",
     "@types/react": "^18.3.32",
     "@types/react-dom": "^18.3.7",
     "@vitejs/plugin-react": "^4.7.0",

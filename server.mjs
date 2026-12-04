@@ -32,7 +32,7 @@ http.createServer(async (req, res) => {
   if (!file.startsWith(DIST) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) file = path.join(DIST, 'index.html');
   const ext = path.extname(file); const type = TYPES[ext] || 'application/octet-stream';
   const headers = { 'Content-Type': type, 'Cache-Control': file.includes('/assets/') && /\.(js|css|woff2?)$/.test(ext) ? 'public, max-age=31536000, immutable' : 'no-cache' };
-    if (ext === '.html') { headers['Content-Security-Policy'] = "default-src 'self'; img-src 'self' data:; font-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self' https://proxy.cors.dev https://www.corsproxy.net https://api.cors.lol; form-action 'self'; base-uri 'self'; object-src 'none'; frame-src 'none'"; headers['Referrer-Policy'] = 'same-origin'; }
+    if (ext === '.html') { headers['Content-Security-Policy'] = "default-src 'self'; img-src 'self' data:; font-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self' https://*.workers.dev https://proxy.cors.dev https://www.corsproxy.net https://api.cors.lol; form-action 'self'; base-uri 'self'; object-src 'none'; frame-src 'none'"; headers['Referrer-Policy'] = 'same-origin'; }
   if (/json|javascript|css|html|svg/.test(type) && /gzip/.test(req.headers['accept-encoding'] || '')) {
     res.writeHead(200, { ...headers, 'Content-Encoding': 'gzip' }); fs.createReadStream(file).pipe(zlib.createGzip()).pipe(res);
   } else { res.writeHead(200, headers); fs.createReadStream(file).pipe(res); }

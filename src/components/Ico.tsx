@@ -7,6 +7,7 @@ export const ICONS = {
   discovery: asset('assets/discovery.png'),
   raid: asset('assets/raid.png'),
   leveling: asset('assets/ico-leveling.png'),
+  map: asset('assets/ico-map.png'),
   emerald: asset('assets/ico-emerald.png'),
   theme: asset('assets/ico-theme.png'),
   settings: asset('assets/ico-settings.png'),

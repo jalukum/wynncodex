@@ -18,7 +18,7 @@ async function audit(page, label, { phone = true, hub = false } = {}) {
     for (const el of document.querySelectorAll('body *')) {
       const cs = getComputedStyle(el); if (cs.display === 'none' || cs.visibility === 'hidden') continue;
       const rc = el.getBoundingClientRect(); if (!rc.width || !rc.height) continue;
-      if (el.closest('.fold:not(.is-open)') || el.closest('.burst') || el.closest('.hero')) continue;
+      if (el.closest('.fold:not(.is-open)') || el.closest('.burst') || el.closest('.hero') || el.closest('.leaflet-container')) continue;
       if ((rc.right > vw + 1 || rc.left < -1) && !inScroller(el)) out.bad.push(`${el.tagName.toLowerCase()}.${String(el.className?.baseVal ?? el.className).slice(0, 30)} [${Math.round(rc.left)},${Math.round(rc.right)}] "${(el.textContent || '').trim().slice(0, 20)}"`);
     }
     for (const el of document.querySelectorAll('input:not([type=range]):not([type=file]):not([type=hidden]), select, textarea')) { const rc = el.getBoundingClientRect(); if (rc.width && parseFloat(getComputedStyle(el).fontSize) < 16) out.inputs.push(parseFloat(getComputedStyle(el).fontSize)); }
@@ -389,6 +389,106 @@ for (const prof of profiles) {
   });
   await page.keyboard.press('Escape'); await page.waitForTimeout(200);
 
+  // ---- Map tab ----
+  {
+    let relayCalls = 0; let relayMode = 'ok';
+    await page.route('https://wynn-relay.audit.workers.dev/**', r => {
+      relayCalls++;
+      if (relayMode === 'offline') return r.fulfill({ status: 403, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ error: 'Forbidden', detail: 'You are not online on the Wynncraft network. [WAPI44]', code: 403, identifier: 'WAPI44' }) });
+      const k = relayCalls * 40;
+      r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify([{ name: 'Salted', uuid: 'me', server: 'WC7', x: 470 + k, y: 70, z: -1600, class: 'archer',
+        party: [{ name: 'Partner', uuid: 'p1', x: 520, y: 70, z: -1570 }], friends: [{ name: 'Pal', uuid: 'f1', x: 400, y: 70, z: -1650 }], guild: [{ name: 'Guildie', uuid: 'g1', x: 560, y: 70, z: -1700 }] }]) });
+    });
+    await clearKb(page);
+    await page.evaluate(() => { localStorage.removeItem('wynncodex.live'); localStorage.removeItem('wynncodex.map'); });
+    await step('map: tab bar has Map, labels fit', async () => {
+      const r = await page.evaluate(() => { const tb = document.querySelector('.bottom-tabs'); if (!tb || getComputedStyle(tb).display === 'none') return { skip: true };
+        const a = [...tb.querySelectorAll('a')]; return { n: a.length, map: a.some(x => x.getAttribute('href') === '#/map'), clipped: a.filter(x => x.scrollWidth > x.clientWidth + 1).map(x => x.textContent), tbW: tb.scrollWidth, vw: innerWidth }; });
+      if (r.skip) { const d = await page.locator('.tab-row a[href="#/map"]').count(); if (!d) throw new Error('desktop Map tab missing'); return; }
+      if (r.n !== 6 || !r.map) throw new Error('expected 6 tabs incl. Map, got ' + r.n);
+      if (r.clipped.length) throw new Error('tab labels clipped: ' + r.clipped.join(','));
+      if (r.tbW > r.vw + 1) throw new Error('tab bar overflows');
+    });
+    await step('map: full-height view between header and tab bar', async () => {
+      await page.goto(URL + '#/map'); await page.waitForSelector('.leaflet-container');
+      await page.waitForFunction(() => document.querySelectorAll('.leaflet-tile-loaded').length >= 4, null, { timeout: 15000 }); await page.waitForTimeout(400);
+      const g = await page.evaluate(() => { const m = document.querySelector('.map-view').getBoundingClientRect(), nav = document.querySelector('.navbar').getBoundingClientRect(), tb = document.querySelector('.bottom-tabs'); const tr = tb && getComputedStyle(tb).display !== 'none' ? tb.getBoundingClientRect() : null;
+        return { top: m.top, bot: m.bottom, h: m.height, navBot: nav.bottom, tabTop: tr ? tr.top : innerHeight, docH: document.documentElement.scrollHeight, vh: innerHeight, tabPos: tb ? getComputedStyle(tb).position : '' }; });
+      if (Math.abs(g.top - g.navBot) > 1.5) throw new Error(`map top ${g.top} != header bottom ${g.navBot}`);
+      if (Math.abs(g.bot - g.tabTop) > 1.5) throw new Error(`map bottom ${g.bot} != tab bar top ${g.tabTop}`);
+      if (g.docH > g.vh + 1) throw new Error('page scrolls on map tab');
+      if (prof.phone && g.tabPos !== 'fixed') throw new Error('tab bar not fixed');
+      const ctl = await page.evaluate(() => [...document.querySelectorAll('.map-ctl button, .map-status')].filter(b => getComputedStyle(b).display !== 'none' && b.offsetParent).map(b => { const r = b.getBoundingClientRect(); return [r.left, r.right, r.top, r.bottom]; }));
+      const m = await page.evaluate(() => { const r = document.querySelector('.map-view').getBoundingClientRect(); return [r.left, r.right, r.top, r.bottom]; });
+      for (const c of ctl) if (c[0] < m[0] - 1 || c[1] > m[1] + 1 || c[2] < m[2] - 1 || c[3] > m[3] + 1) throw new Error('map control cut off ' + c.map(Math.round));
+    });
+    if (prof.name.startsWith('iPhone')) await page.screenshot({ path: SHOTS + 'preview_mobile_map_plain.png' });
+    await step('map: markers render + tap shows name', async () => {
+      await page.waitForFunction(() => document.querySelectorAll('.mk').length > 3, null, { timeout: 8000 });
+      const box = await page.evaluate(() => { const v = document.querySelector('.map-view').getBoundingClientRect(); const mk = [...document.querySelectorAll('.mk')].map(e => e.getBoundingClientRect()).find(r => r.left > v.left + 70 && r.right < v.right - 70 && r.top > v.top + 70 && r.bottom < v.bottom - 40); return mk && { x: mk.left + mk.width / 2, y: mk.top + mk.height / 2 }; });
+      if (!box) throw new Error('no tappable marker in view');
+      prof.phone ? await page.touchscreen.tap(box.x, box.y) : await page.mouse.click(box.x, box.y);
+      await page.waitForSelector('.map-pop .leaflet-popup-content b', { timeout: 4000 });
+      const t = await page.textContent('.map-pop b'); if (!t || t.length < 2) throw new Error('popup has no name');
+    });
+    await step('map: filter sheet fits + toggles', async () => {
+      const before = await page.locator('.mk').count();
+      await click('[aria-label="Map filters"]'); await page.waitForSelector('.sheet .map-cat');
+      const f = await page.evaluate(() => { const s = document.querySelector('.sheet'), b = s.querySelector('.sheet-body'), r = s.getBoundingClientRect(); return { sh: b.scrollHeight, ch: b.clientHeight, sw: s.scrollWidth, cw: s.clientWidth, top: r.top, bot: r.bottom, vh: innerHeight, n: s.querySelectorAll('.map-cat').length }; });
+      if (f.sh > f.ch + 1) throw new Error('filter sheet scrolls');
+      if (f.sw > f.cw + 1) throw new Error('filter sheet horizontal overflow');
+      if (f.top < 0 || f.bot > f.vh + 1) throw new Error('filter sheet cut off');
+      if (f.n < 9) throw new Error('expected 9 filter options, got ' + f.n);
+      await click('.sheet .map-cat[data-cat="quest"]'); await click('.sheet .map-cat[data-cat="dungeon"]'); await click('.sheet .map-cat[data-cat="travel"]');
+      await click('.sheet button:has-text("Done")'); await page.waitForTimeout(400);
+      const after = await page.locator('.mk').count(); if (after >= before && before > 0) throw new Error(`toggling categories did not hide markers (${before} -> ${after})`);
+      const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('wynncodex.map') || '{}').cats?.quest); if (saved !== false) throw new Error('filter not persisted');
+    });
+    await step('map: live tracking setup sheet from status chip', async () => {
+      await click('.map-status'); await page.waitForSelector('.sheet #live-relay');
+      await page.fill('#live-relay', 'https://wynn-relay.audit.workers.dev'); await page.fill('#live-token', 'audit-token');
+      await page.evaluate(() => { window.__wcPoll = 1200; });
+      await click('.sheet button:has-text("Save & test")');
+      await page.waitForFunction(() => !document.querySelector('.sheet #live-relay'), null, { timeout: 6000 });
+      const inBackup = await page.evaluate(() => (localStorage.getItem('wynncodex.v1') || '').includes('audit-token')); if (inBackup) throw new Error('token leaked into journal state/backup');
+    });
+    await step('map: live players + interpolation + people sheet', async () => {
+      await page.waitForFunction(() => document.querySelectorAll('.pd').length === 4, null, { timeout: 8000 });
+      const st = await page.textContent('.map-status'); if (!/Live/.test(st)) throw new Error('status not live: ' + st);
+      const me = await page.evaluate(() => { const e = document.querySelector('.pd-me'); return { name: e.textContent, gold: getComputedStyle(e.querySelector('.pd-dot')).backgroundColor }; });
+      if (!/Salted/.test(me.name) || !/Archer/i.test(me.name)) throw new Error('my dot missing name/class: ' + me.name);
+      const p0 = await page.evaluate(() => document.querySelector('.pd-me').getBoundingClientRect().left);
+      await page.waitForTimeout(1500);
+      const mid = await page.evaluate(() => document.querySelector('.pd-me').getBoundingClientRect().left);
+      if (Math.abs(mid - p0) < 0.2) throw new Error('my dot did not move between polls');
+      await click('[aria-label="Players"]'); await page.waitForSelector('.sheet .people-row');
+      const rows = await page.locator('.sheet .people-row').count(); if (rows !== 4) throw new Error('people rows ' + rows);
+      await click('.sheet .people-row:has-text("Partner")'); await page.waitForTimeout(900);
+      if (await page.locator('.sheet').count()) throw new Error('people sheet did not close after Center');
+    });
+    await step('map: polling stops when hidden / off tab', async () => {
+      await page.evaluate(() => { Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'hidden' }); document.dispatchEvent(new Event('visibilitychange')); });
+      const a = relayCalls; await page.waitForTimeout(3000); if (relayCalls > a + 1) throw new Error(`kept polling while hidden (${relayCalls - a})`);
+      await page.evaluate(() => { Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'visible' }); document.dispatchEvent(new Event('visibilitychange')); });
+      await page.waitForTimeout(400);
+      await page.goto(URL + '#/quests'); await page.waitForSelector('.who, .link-card, .hub-page');
+      const b = relayCalls; await page.waitForTimeout(3000); if (relayCalls > b) throw new Error(`kept polling off the map tab (${relayCalls - b})`);
+    });
+    await step('map: 403 not online shows inline status', async () => {
+      relayMode = 'offline'; await page.goto(URL + '#/map'); await page.waitForSelector('.leaflet-container');
+      await page.waitForFunction(() => /Not online/.test(document.querySelector('.map-status')?.textContent || ''), null, { timeout: 6000 });
+      if (await page.locator('.pd').count()) throw new Error('stale player dots while offline');
+    });
+    await step('map: ⋮ menu opens Live tracking', async () => {
+      await click('[aria-label="More"]'); await click('button:has-text("Live tracking")'); await page.waitForSelector('.sheet #live-token');
+      const v = await page.inputValue('#live-relay'); if (!v.includes('audit')) throw new Error('saved relay not prefilled'); await page.waitForTimeout(450);
+      await page.keyboard.press('Escape'); await page.waitForTimeout(500);
+      if (!/#\/map$/.test(await page.evaluate(() => location.hash))) throw new Error('hash not reset after closing live sheet');
+    });
+    await page.evaluate(() => { localStorage.removeItem('wynncodex.live'); window.__wcPoll = 0; });
+    await page.unroute('https://wynn-relay.audit.workers.dev/**');
+  }
+
   // ---- menu / search / emerald ----
   await page.goto(URL + '#/quests'); await page.waitForSelector('.who');
   await step('menu', async () => { await click('[aria-label="More"]'); });
@@ -403,7 +503,7 @@ await browser.close();
 const fs = await import('node:fs');
 const path = await import('node:path');
 const DIST = '/workspace/wynncraft-wiki/dist';
-const allow = /^(https?:\/\/(www\.)?w3\.org|https?:\/\/reactjs\.org\/docs\/error-decoder|https?:\/\/api\.wynncraft\.com|https?:\/\/proxy\.cors\.dev|https?:\/\/www\.corsproxy\.net|https?:\/\/api\.cors\.lol)/;
+const allow = /^(https?:\/\/(www\.)?w3\.org|https?:\/\/leafletjs\.com|https?:\/\/(\*|[\w-]+(\.[\w-]+)*)\.workers\.dev|https?:\/\/reactjs\.org\/docs\/error-decoder|https?:\/\/api\.wynncraft\.com|https?:\/\/proxy\.cors\.dev|https?:\/\/www\.corsproxy\.net|https?:\/\/api\.cors\.lol)/;
 const extOk = new Set(['.js', '.css', '.html']);
 const found = [];
 const walk = (d) => { for (const n of fs.readdirSync(d)) { const pth = path.join(d, n); if (fs.statSync(pth).isDirectory()) walk(pth); else if (extOk.has(path.extname(pth))) {

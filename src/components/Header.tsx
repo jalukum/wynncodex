@@ -16,6 +16,7 @@ export const TABS: { id: string; label: string; short: string; icon: IcoName }[]
   { id: 'dungeons', label: 'Dungeons & Raids', short: 'Dungeons', icon: 'dungeon' },
   { id: 'discoveries', label: 'Discoveries', short: 'Secrets', icon: 'discovery' },
   { id: 'leveling', label: 'Leveling', short: 'Leveling', icon: 'leveling' },
+  { id: 'map', label: 'Map', short: 'Map', icon: 'map' },
 ];
 
 function useTabIndicator(section: string) {
@@ -112,6 +113,7 @@ export default function Header({ section, onSearch, compact }: { section: string
               <div className="panel p-1.5 w-56 max-w-[calc(100vw-1.5rem)] !absolute right-0 top-11 z-50 pop-in" onClick={e => e.stopPropagation()}>
                 <button className="qrow !py-2" onClick={() => { setPop('em'); setMenu(false); }}><Ico n="emerald" s={20} />Emerald converter</button>
                 <button className="qrow !py-2" onClick={() => { setState(s => ({ theme: s.theme === 'dark' ? 'parchment' : 'dark' })); setMenu(false); }}><Ico n="theme" s={20} />{theme === 'dark' ? 'Parchment theme' : 'Tavern Dark theme'}</button>
+                <button className="qrow !py-2" onClick={() => { go('/map/live'); setMenu(false); }}><Ico n="map" s={20} />Live tracking</button>
                 <button className="qrow !py-2" onClick={() => { setPop('set'); setMenu(false); }}><Ico n="settings" s={20} />Backup & settings</button>
               </div>
             )}

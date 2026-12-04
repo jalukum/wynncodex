@@ -1,0 +1,8 @@
+name = "wynn-relay"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+workers_dev = true
+
+[vars]
+# Comma-separated list of pages allowed to use this relay.
+ALLOWED_ORIGINS = "https://jalukum.github.io"

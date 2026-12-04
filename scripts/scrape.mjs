@@ -281,3 +281,6 @@ for (const [f, d] of Object.entries(core)) await grab(f, d);
 for (const [f, d] of [['EmeraldBlockIcon.png', 'eb.png'], ['LiquidEmeraldIcon.png', 'le.png'], ['Emerald_Block.png', 'eb.png'], ['Liquid_Emerald.png', 'le.png']]) { try { await fs.access(path.join(ASSETS, d)); } catch { await grab(f, d); } }
 for (const f of iconFiles) await grab(f, 'icons/' + f.replace(/[^\w.-]/g, '_'));
 console.log('assets done', iconFiles.size, 'icons');
+
+// ---------- map markers + labels ----------
+await (await import('./scrape-map.mjs')).scrapeMap();

@@ -25,3 +25,8 @@ Then open http://127.0.0.1:8795/ — or `ngrok http 8795` for a phone preview. T
 - `GITHUB_PAGES=1 npm run build` — production build with base `/wynncodex/` (what Pages uses)
 
 Previews on the box (`preview_*.png`) are not committed.
+
+## Map
+- Tiles: Wynntils main-map render (MIT, [Wynntils/Static-Storage](https://github.com/Wynntils/Static-Storage)), stitched and cut into a self-hosted WebP pyramid in `public/map/tiles` by `scripts/make-map-tiles.py` (about 9 MB, 583 tiles). 1 px = 1 block; world (x, z) maps to image (x + 2560, z + 6144).
+- Markers: `api.wynncraft.com/v3/map/locations/markers` plus place names from map.wynncraft.com, baked into `public/data/map.json` by `npm run scrape:map`.
+- Live tracking: `/v3/map/locations/player` has no CORS headers, so it goes through your own Cloudflare Worker relay in `worker/`. See `worker/README.md`. The token is kept only in this device's localStorage (`wynncodex.live`) and isn't part of backups.

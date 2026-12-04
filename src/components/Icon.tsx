@@ -20,6 +20,10 @@ const P: Record<string, string> = {
   upload: 'M12 21V9M7 14l5-5 5 5M4 3h16',
   dots: 'M12 5v2M12 11v2M12 17v2',
   filter: 'M4 6h16M9 4v4M4 12h16M15 10v4M4 18h16M8 16v4',
+  locate: 'M12 2v3M12 19v3M2 12h3M19 12h3M12 6.5a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11zM12 10.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z',
+  plus: 'M12 5v14M5 12h14',
+  minus: 'M5 12h14',
+  users: 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M16 3.5a4 4 0 0 1 0 7.5M18 14.5a6.5 6.5 0 0 1 4 6.5',
   star: 'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z',
 };
 export default function Icon({ n, s = 18, className = '' }: { n: string; s?: number; className?: string }) {
