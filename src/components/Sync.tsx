@@ -165,7 +165,7 @@ export function UsernameForm({ name, setName, busy, onSubmit, autoFocus }: { nam
 }
 
 export default function SyncModal({ onClose }: { onClose: () => void }) {
-  const { quests } = useData();
+  const { journal } = useData();
   const sync = useStore(s => s.sync);
   const auth = useAuth();
   const signed = !!auth && !auth.expired && auth.profiles.length > 0;
@@ -182,19 +182,19 @@ export default function SyncModal({ onClose }: { onClose: () => void }) {
 
   const wrap = async (f: () => Promise<unknown>) => { setBusy(true); setErr(''); try { await f(); setEdit(false); } catch (e: any) { setErr(e.message); } finally { setBusy(false); } };
   const run = (u = name) => u.trim() ? wrap(async () => {
-    const s = await fetchPlayer(u, quests);
+    const s = await fetchPlayer(u, journal);
     setState(() => ({ sync: { ...s, own: signed && isOwn(s, auth!.profiles) }, skipLink: false }));
     const ch = s.characters.find(c => c.id === s.activeId) || s.characters[0];
     toast(`Synced ${s.report?.matched ?? ch?.quests.length ?? 0} quests from ${cap(ch?.type.toLowerCase())} Lv ${ch?.level}`);
   }) : undefined;
-  const mine = (p: Profile | undefined = me) => p ? wrap(() => syncOwn(p, quests)) : undefined;
+  const mine = (p: Profile | undefined = me) => p ? wrap(() => syncOwn(p, journal)) : undefined;
   const refresh = () => own && sync?.uuid ? mine(auth!.profiles.find(p => isOwn({ ...sync, characters: [] }, [p])) || me) : run(sync!.username);
-  const pick = async (c: Character) => { setPicking(c.id); await applyChar(c, sync?.uuid || sync?.username || name, quests); setPicking(null); onClose(); };
+  const pick = async (c: Character) => { setPicking(c.id); await applyChar(c, sync?.uuid || sync?.username || name, journal); setPicking(null); onClose(); };
 
   const toggleMerge = () => setState(s => {
     if (!s.sync) return {};
     const merge = !s.sync.merge;
-    const report = buildReport(s.sync.characters, s.sync.activeId, merge, quests);
+    const report = buildReport(s.sync.characters, s.sync.activeId, merge, journal);
     toast(merge ? `Synced ${report.matched} quests across ${s.sync.characters.length} characters` : 'Using the selected character only');
     return { sync: { ...s.sync, merge, report } };
   });

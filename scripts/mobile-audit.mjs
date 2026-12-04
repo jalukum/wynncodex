@@ -1,7 +1,15 @@
 // Mobile/desktop interaction audit (Playwright, Chromium w/ iPhone & Android emulation; WebKit unavailable on this box)
 import { chromium, devices } from '/tmp/pw/node_modules/playwright/index.mjs';
+import { spawnSync } from 'node:child_process';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+const ROOT = process.env.AUDIT_ROOT || join(dirname(fileURLToPath(import.meta.url)), '..');
 const URL = process.env.URL || 'http://127.0.0.1:8795/';
-const SHOTS = '/workspace/wynncraft-wiki/';
+const SHOTS = (process.env.SHOTS || ROOT).replace(/\/?$/, '/');
+const fx = spawnSync('node', ['--experimental-strip-types', join(ROOT, 'scripts/quest-match-fixture.mjs')], { encoding: 'utf8', cwd: ROOT });
+process.stdout.write(fx.stdout || '');
+process.stderr.write(fx.stderr || '');
+if (fx.status) { console.error('quest-match fixture failed'); process.exit(fx.status); }
 const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox', '--disable-gpu'] });
 const profiles0 = [
   { name: 'iPhone14-390', phone: true, opts: { ...devices['iPhone 13'], viewport: { width: 390, height: 844 }, screen: { width: 390, height: 844 } } },
@@ -11,7 +19,7 @@ const profiles0 = [
 const profiles = process.env.ONLY ? profiles0.filter(p => p.name.startsWith(process.env.ONLY)) : profiles0;
 const fails = []; let checks = 0;
 const RELAY = 'https://wynn-relay.jaluku-pinch.workers.dev';
-const CLIENT_ID = (await import('node:fs')).readFileSync('/workspace/wynncraft-wiki/src/config.ts', 'utf8').match(/const CLIENT_ID = '([^']*)'/)[1];
+const CLIENT_ID = (await import('node:fs')).readFileSync(join(ROOT, 'src/config.ts'), 'utf8').match(/const CLIENT_ID = '([^']*)'/)[1];
 const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' };
 const nodeCrypto = await import('node:crypto');
 const s256 = v => nodeCrypto.createHash('sha256').update(v).digest('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -216,6 +224,14 @@ for (const prof of profiles) {
   await step('quests: range detail expanded stages', async () => { await click('.list-scroll .row', 0); await page.waitForSelector('.detail-in'); await click('button:has-text("Expand all")').catch(() => {}); });
   await page.goto(URL + '#/quests/list/r101/The_Strong_Survive'); await page.waitForTimeout(500);
   await step('quests: big quest (101+)', async () => { await click('button:has-text("Expand all")').catch(() => {}); });
+  await page.goto(URL + '#/quests'); await page.waitForSelector('.who');
+  await step('quests: mini-quests hub', async () => { await tile('Mini-Quests'); await page.waitForSelector('.tile:has-text("Slay")'); await page.waitForSelector('.tile:has-text("Gather")'); }, { hub: true });
+  await shot('preview_mobile_miniquests.png');
+  await step('quests: mini gather list', async () => { await tile('Gather'); await page.waitForSelector('.list-scroll .row'); const txt = await page.locator('.list-scroll').innerText(); if (!/Gather Oak Logs/.test(txt) || !/Gather Birch Logs/.test(txt) || !/Gather Gudgeon/.test(txt)) throw new Error('expected gather posts missing'); });
+  await shot('preview_mobile_miniquests_gather.png');
+  await step('quests: mini gather detail', async () => { await click('.list-scroll .row:has-text("Gather Oak Logs")'); await page.waitForSelector('.detail-in h2'); });
+  await page.goto(URL + '#/quests/minis/slay'); await page.waitForSelector('.list-scroll .row');
+  await step('quests: mini slay list includes Spiders', async () => { const txt = await page.locator('.list-scroll').innerText(); if (!/Slay Spiders/.test(txt)) throw new Error('Slay Spiders missing'); });
 
   // ---- Leveling ----
   await page.goto(URL + '#/leveling'); await page.waitForSelector('.hub-page .tile');
@@ -708,7 +724,7 @@ for (const prof of profiles) {
 await browser.close();
 const fs = await import('node:fs');
 const path = await import('node:path');
-const DIST = '/workspace/wynncraft-wiki/dist';
+const DIST = join(ROOT, 'dist');
 const allow = /^(https?:\/\/(www\.)?w3\.org|https?:\/\/leafletjs\.com|https?:\/\/(\*|[\w-]+(\.[\w-]+)*)\.workers\.dev|https?:\/\/reactjs\.org\/docs\/error-decoder|https?:\/\/api\.wynncraft\.com|https?:\/\/wynncraft\.com\/authorize|https?:\/\/proxy\.cors\.dev|https?:\/\/www\.corsproxy\.net|https?:\/\/api\.cors\.lol)/;
 const extOk = new Set(['.js', '.css', '.html']);
 const found = [];

@@ -7,6 +7,7 @@ export function foldName(s: string) {
   const raw = s;
   s = s.normalize('NFKC').replace(/[\u2018\u2019\u02BC]/g, "'").replace(/[\u201C\u201D]/g, '"');
   s = s.replace(/\(mini-?quest\)/ig, '').replace(/\(quest\)/ig, '').replace(/\(\d+(?:\.\d+)*\)/g, '');
+  s = s.replace(/^\s*mini-?quests?\b\s*[-–—:]?\s*/i, '');
   const f = s.toLowerCase().replace(/[^a-z0-9]+/g, '');
   // Punctuation-only titles such as the quest "???" must still be matchable; empty search stays empty.
   if (f) return f;
@@ -14,6 +15,9 @@ export function foldName(s: string) {
 }
 /** Official API titles that differ from the current wiki journal name. */
 export const QUEST_ALIASES: Record<string, string> = {
+  // Pre-2.2 API titles still returned for players who finished the old versions.
+  gravedigger: 'brothersreturn',
+  poisoningthepest: 'dearlydeparted',
   // Suffix / series titles are handled by the " - " split; keep a few explicit ones.
   realmoflightithewormholes: 'thewormholes',
   realmoflightiitaproot: 'taproot',
@@ -34,9 +38,11 @@ export function wikiIndex(entries: { name: string; title: string }[]) {
 }
 export function resolveApiQuest(apiName: string, index: Map<string, string>): string | null {
   const folded = foldName(apiName);
-  if (index.has(folded)) return index.get(folded)!;
+  const tryKey = (k: string) => (k && index.has(k) ? index.get(k)! : null);
+  if (tryKey(folded)) return tryKey(folded);
+  if (folded.startsWith('miniquest')) { const w = tryKey(folded.slice(9)); if (w) return w; }
   const alias = QUEST_ALIASES[folded];
-  if (alias && index.has(alias)) return index.get(alias)!;
+  if (alias && tryKey(alias)) return tryKey(alias);
   const parts = apiName.split(/\s+[-–—]\s+/);
   if (parts.length > 1) {
     const after = foldName(parts[parts.length - 1]);

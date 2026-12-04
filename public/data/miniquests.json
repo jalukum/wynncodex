@@ -1,0 +1,2703 @@
+[
+  {
+    "name": "Slay Spiders",
+    "title": "Slay Spiders",
+    "kind": "slay",
+    "profession": "combat",
+    "level": 4,
+    "location": "Nivla Woods",
+    "region": "Wynn",
+    "startCoords": {
+      "x": -272,
+      "y": 70,
+      "z": -1587
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Slay_Spiders",
+    "objective": "Obtain 5 Forest Webs",
+    "xp": "400"
+  },
+  {
+    "name": "Slay Mooshrooms",
+    "title": "Slay Mooshrooms",
+    "kind": "slay",
+    "profession": "combat",
+    "level": 15,
+    "location": "Black Road",
+    "region": "Wynn",
+    "startCoords": {
+      "x": 582,
+      "y": 66,
+      "z": -1588
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Slay_Mooshrooms",
+    "objective": "Obtain 8 Brown Mushrooms",
+    "xp": "1425"
+  },
+  {
+    "name": "Slay Skeletons",
+    "title": "Slay Skeletons",
+    "kind": "slay",
+    "profession": "combat",
+    "level": 25,
+    "location": "Ancient Nemract",
+    "region": "Wynn",
+    "startCoords": {
+      "x": 202,
+      "y": 60,
+      "z": -1787
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Slay_Skeletons",
+    "objective": "Obtain 12 Bone Meals",
+    "xp": "3300"
+  },
+  {
+    "name": "Slay Scarabs",
+    "title": "Slay Scarabs",
+    "kind": "slay",
+    "profession": "combat",
+    "level": 30,
+    "location": "Almuj Desert",
+    "region": "Wynn",
+    "startCoords": {
+      "x": 982,
+      "y": 69,
+      "z": -2073
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Slay_Scarabs",
+    "objective": "Obtain 16 Mashed Insects",
+    "xp": "5760"
+  },
+  {
+    "name": "Slay Coyotes",
+    "title": "Slay Coyotes",
+    "kind": "slay",
+    "profession": "combat",
+    "level": 35,
+    "location": "Rymek Mesa",
+    "region": "Wynn",
+    "startCoords": {
+      "x": 1200,
+      "y": 30,
+      "z": -1332
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Slay_Coyotes",
+    "objective": "Obtain 16 Coyote Fangs",
+    "xp": "8640"
+  },
+  {
+    "name": "Slay Creatures of Nesaak Forest",
+    "title": "Slay Creatures of Nesaak Forest",
+    "kind": "slay",
+    "profession": "combat",
+    "level": 40,
+    "location": "Nesaak Forest",
+    "region": "Wynn",
+    "startCoords": {
+      "x": 82,
+      "y": 69,
+      "z": -725
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Slay_Creatures_of_Nesaak_Forest",
+    "objective": "Obtain 15 Snow Clumps",
+    "xp": "12960"
+  },
+  {
+    "name": "Slay Orcs",
+    "title": "Slay Orcs",
+    "kind": "slay",
+    "profession": "combat",
+    "level": 45,
+    "location": "Llevigar Plains",
+    "region": "Gavel",
+    "startCoords": {
+      "x": -2006,
+      "y": 33,
+      "z": -4655
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Slay_Orcs",
+    "objective": "Obtain 16 Orc Eyes",
+    "xp": "20160"
+  },
+  {
+    "name": "Slay Slimes",
+    "title": "Slay Slimes",
+    "kind": "slay",
+    "profession": "combat",
+    "level": 50,
+    "location": "Troms Jungle",
+    "region": "Wynn",
+    "startCoords": {
+      "x": -480,
+      "y": 68,
+      "z": -707
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Slay_Slimes",
+    "objective": "Obtain 22 Viscous Slimes",
+    "xp": "32400"
+  },
+  {
+    "name": "Slay Lizardmen",
+    "title": "Slay Lizardmen",
+    "kind": "slay",
+    "profession": "combat",
+    "level": 55,
+    "location": "Olux Swamp",
+    "region": "Gavel",
+    "startCoords": {
+      "x": -1786,
+      "y": 60,
+      "z": -5267
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Slay_Lizardmen",
+    "objective": "Obtain 16 Lizard Scales",
+    "xp": "50400"
+  },
+  {
+    "name": "Slay Wraiths & Phantasms",
+    "title": "Slay Wraiths & Phantasms",
+    "kind": "slay",
+    "profession": "combat",
+    "level": 60,
+    "location": "Dark Forest",
+    "region": "Gavel",
+    "startCoords": {
+      "x": -1392,
+      "y": 45,
+      "z": -5464
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Slay_Wraiths_&_Phantasms",
+    "objective": "Obtain 18 Unholy Spirits",
+    "xp": "82800"
+  },
+  {
+    "name": "Slay Idols",
+    "title": "Slay Idols",
+    "kind": "slay",
+    "profession": "combat",
+    "level": 65,
+    "location": "Dernel Jungle",
+    "region": "Wynn",
+    "startCoords": {
+      "x": -708,
+      "y": 28,
+      "z": -413
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Slay_Idols",
+    "objective": "Obtain 18 Ancient Metals",
+    "xp": "129600"
+  },
+  {
+    "name": "Slay Dead Villagers",
+    "title": "Slay Dead Villagers",
+    "kind": "slay",
+    "profession": "combat",
+    "level": 70,
+    "location": "Dead Island",
+    "region": "Ocean",
+    "startCoords": {
+      "x": 762,
+      "y": 35,
+      "z": -3890
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Slay_Dead_Villagers",
+    "objective": "Obtain 16 Severed Hearts",
+    "xp": "184800"
+  },
+  {
+    "name": "Slay Myconids",
+    "title": "Slay Myconids",
+    "kind": "slay",
+    "profession": "combat",
+    "level": 73,
+    "location": "Light Forest",
+    "region": "Gavel",
+    "startCoords": {
+      "x": -985,
+      "y": 43,
+      "z": -4638
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Slay_Myconids",
+    "objective": "Obtain 22 Myconid Spores",
+    "xp": "244200"
+  },
+  {
+    "name": "Slay Weirds",
+    "title": "Slay Weirds",
+    "kind": "slay",
+    "profession": "combat",
+    "level": 75,
+    "location": "Gylia Plains",
+    "region": "Gavel",
+    "startCoords": {
+      "x": -677,
+      "y": 42,
+      "z": -4948
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Slay_Weirds",
+    "objective": "Obtain 15 Arcane Anomalies",
+    "xp": "293700"
+  },
+  {
+    "name": "Slay Felrocs",
+    "title": "Slay Felrocs",
+    "kind": "slay",
+    "profession": "combat",
+    "level": 78,
+    "location": "Gylia Plains",
+    "region": "Gavel",
+    "startCoords": {
+      "x": -163,
+      "y": 33,
+      "z": -4812
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Slay_Felrocs",
+    "objective": "Obtain 18 Pure Rain Stones",
+    "xp": "386100"
+  },
+  {
+    "name": "Slay Hobgoblins",
+    "title": "Slay Hobgoblins",
+    "kind": "slay",
+    "profession": "combat",
+    "level": 80,
+    "location": "Canyon of the Lost",
+    "region": "Gavel",
+    "startCoords": {
+      "x": 562,
+      "y": 26,
+      "z": -5421
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Slay_Hobgoblins",
+    "objective": "Obtain 22 Goblin Teeth",
+    "xp": "498300"
+  },
+  {
+    "name": "Slay Jinkos",
+    "title": "Slay Jinkos",
+    "kind": "slay",
+    "profession": "combat",
+    "level": 83,
+    "location": "Canyon of the Lost",
+    "region": "Gavel",
+    "startCoords": {
+      "x": 549,
+      "y": 27,
+      "z": -4996
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Slay_Jinkos",
+    "objective": "Obtain 22 Sharp Claws",
+    "xp": "660000"
+  },
+  {
+    "name": "Slay Robots",
+    "title": "Slay Robots",
+    "kind": "slay",
+    "profession": "combat",
+    "level": 85,
+    "location": "Corkus",
+    "region": "Corkus",
+    "startCoords": {
+      "x": -1751,
+      "y": 71,
+      "z": -2694
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Slay_Robots",
+    "objective": "Obtain 28 Robot Antennas",
+    "xp": "785400"
+  },
+  {
+    "name": "Slay Ailuropodas",
+    "title": "Slay Ailuropodas",
+    "kind": "slay",
+    "profession": "combat",
+    "level": 88,
+    "location": "Canyon of the Lost",
+    "region": "Gavel",
+    "startCoords": {
+      "x": 135,
+      "y": 53,
+      "z": -4399
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Slay_Ailuropodas",
+    "objective": "Obtain 24 Fluffy Furs",
+    "xp": "1039500"
+  },
+  {
+    "name": "Slay Pernix Monkeys",
+    "title": "Slay Pernix Monkeys",
+    "kind": "slay",
+    "profession": "combat",
+    "level": 90,
+    "location": "Corkus",
+    "region": "Corkus",
+    "startCoords": {
+      "x": -1721,
+      "y": 110,
+      "z": -2255
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Slay_Pernix_Monkeys",
+    "objective": "Obtain 24 Perkish Potatoes",
+    "xp": "1234200"
+  },
+  {
+    "name": "Slay Magma Entities",
+    "title": "Slay Magma Entities",
+    "kind": "slay",
+    "profession": "combat",
+    "level": 91,
+    "location": "Molten Heights",
+    "region": "Gavel",
+    "startCoords": {
+      "x": 1266,
+      "y": 15,
+      "z": -5329
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Slay_Magma_Entities",
+    "objective": "Obtain 16 Acid Magmas",
+    "xp": "1359600"
+  },
+  {
+    "name": "Slay Frosted Guards & Cryostone Golems",
+    "title": "Slay Frosted Guards & Cryostone Golems",
+    "kind": "slay",
+    "profession": "combat",
+    "level": 92,
+    "location": "Freezing Heights",
+    "region": "Gavel",
+    "startCoords": {
+      "x": 1423,
+      "y": 7,
+      "z": -5448
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Slay_Frosted_Guards_&_Cryostone_Golems",
+    "objective": "Obtain 30 Unmeltable Ice",
+    "xp": "1491600"
+  },
+  {
+    "name": "Slay Azers",
+    "title": "Slay Azers",
+    "kind": "slay",
+    "profession": "combat",
+    "level": 93,
+    "location": "Molten Heights",
+    "region": "Gavel",
+    "startCoords": {
+      "x": 1483,
+      "y": 23,
+      "z": -5115
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Slay_Azers",
+    "objective": "Obtain 22 Broken Helmets",
+    "xp": "1640100"
+  },
+  {
+    "name": "Slay Ifrits",
+    "title": "Slay Ifrits",
+    "kind": "slay",
+    "profession": "combat",
+    "level": 94,
+    "location": "Upper Molten Heights",
+    "region": "Gavel",
+    "startCoords": {
+      "x": 1389,
+      "y": 156,
+      "z": -5476
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Slay_Ifrits",
+    "objective": "Obtain 15 Demonic Ashes",
+    "xp": "1801800"
+  },
+  {
+    "name": "Slay Astrochelys Manis",
+    "title": "Slay Astrochelys Manis",
+    "kind": "slay",
+    "profession": "combat",
+    "level": 95,
+    "location": "Corkus",
+    "region": "Corkus",
+    "startCoords": {
+      "x": -1422,
+      "y": 138,
+      "z": -3225
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Slay_Astrochelys_Manis",
+    "objective": "Obtain 20 Manis Carapaces",
+    "xp": "1943700"
+  },
+  {
+    "name": "Slay Creatures of the Void",
+    "title": "Slay Creatures of the Void",
+    "kind": "slay",
+    "profession": "combat",
+    "level": 96,
+    "location": "The Void",
+    "region": "Gavel",
+    "startCoords": {
+      "x": 14028,
+      "y": 118,
+      "z": -4226
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Slay_Creatures_of_the_Void",
+    "objective": "Obtain 20 Void Essences",
+    "xp": "2135100"
+  },
+  {
+    "name": "Slay Conures",
+    "title": "Slay Conures",
+    "kind": "slay",
+    "profession": "combat",
+    "level": 97,
+    "location": "Sky Islands",
+    "region": "Gavel",
+    "startCoords": {
+      "x": 1123,
+      "y": 141,
+      "z": -4436
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Slay_Conures",
+    "objective": "Obtain 20 Silver Feathers",
+    "xp": "2349000"
+  },
+  {
+    "name": "Slay Angels",
+    "title": "Slay Angels",
+    "kind": "slay",
+    "profession": "combat",
+    "level": 98,
+    "location": "Sky Islands",
+    "region": "Gavel",
+    "startCoords": {
+      "x": 1005,
+      "y": 118,
+      "z": -4790
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Slay_Angels",
+    "objective": "Obtain 25 Holy Powders",
+    "xp": "2580600"
+  },
+  {
+    "name": "Slay Dragonlings",
+    "title": "Slay Dragonlings",
+    "kind": "slay",
+    "profession": "combat",
+    "level": 99,
+    "location": "Sky Islands",
+    "region": "Gavel",
+    "startCoords": {
+      "x": 1348,
+      "y": 124,
+      "z": -4470
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Slay_Dragonlings",
+    "objective": "Obtain 15 Dragonling Scales",
+    "xp": "2838000"
+  },
+  {
+    "name": "Collect Stackpeak Eggs",
+    "title": "Collect Stackpeak Eggs",
+    "kind": "slay",
+    "profession": "combat",
+    "level": 104,
+    "location": "Xima Valley",
+    "region": "Fruma",
+    "startCoords": {
+      "x": -1675,
+      "y": 40,
+      "z": -1624
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Collect_Stackpeak_Eggs",
+    "objective": "Obtain 60 Stackpeak Eggs",
+    "xp": "3721960"
+  },
+  {
+    "name": "Collect Liff Leaves",
+    "title": "Collect Liff Leaves",
+    "kind": "slay",
+    "profession": "combat",
+    "level": 106,
+    "location": "Auburn Forest",
+    "region": "Fruma",
+    "startCoords": {
+      "x": -2055,
+      "y": 26,
+      "z": -1305
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Collect_Liff_Leaves",
+    "objective": "Obtain 24 Liff Leaves",
+    "xp": "4655000"
+  },
+  {
+    "name": "Slay Hedoro",
+    "title": "Slay Hedoro",
+    "kind": "slay",
+    "profession": "combat",
+    "level": 111,
+    "location": "Industrial District",
+    "region": "Fruma",
+    "startCoords": {
+      "x": -1851,
+      "y": 25,
+      "z": -755
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Slay_Hedoro",
+    "objective": "Obtain 16 Mucoid Matters",
+    "xp": "7495000"
+  },
+  {
+    "name": "Hunt Banshee Stags",
+    "title": "Hunt Banshee Stags",
+    "kind": "slay",
+    "profession": "combat",
+    "level": 112,
+    "location": "Mistwoods",
+    "region": "Fruma",
+    "startCoords": {
+      "x": -1243,
+      "y": 46,
+      "z": -663
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Hunt_Banshee_Stags",
+    "objective": "Kill 12 Banshee Stags",
+    "xp": "8150000"
+  },
+  {
+    "name": "Collect White Lilies",
+    "title": "Collect White Lilies",
+    "kind": "slay",
+    "profession": "combat",
+    "level": 116,
+    "location": "Highlands",
+    "region": "Fruma",
+    "startCoords": {
+      "x": -1369,
+      "y": 110,
+      "z": -1314
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Collect_White_Lilies",
+    "objective": "Obtain 16 White Lilies",
+    "xp": "14790000"
+  },
+  {
+    "name": "Hunt Woolly Rhinos",
+    "title": "Hunt Woolly Rhinos",
+    "kind": "slay",
+    "profession": "combat",
+    "level": 117,
+    "location": "Highlands",
+    "region": "Fruma",
+    "startCoords": {
+      "x": -1525,
+      "y": 126,
+      "z": -1047
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Hunt_Woolly_Rhinos",
+    "objective": "Kill 3 Woolly Rhinos",
+    "xp": "15675000"
+  },
+  {
+    "name": "Gather Copper",
+    "title": "Gather Copper",
+    "kind": "gather",
+    "profession": "mining",
+    "level": 8,
+    "location": "Emerald Trail",
+    "region": "Wynn",
+    "startCoords": {
+      "x": -563,
+      "y": 68,
+      "z": -1547
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Gather_Copper",
+    "items": "12 Copper Ingot or 12 Copper Gem",
+    "objective": "Obtain 12 Copper Ingot or 12 Copper Gem",
+    "profXp": "120",
+    "xp": "100"
+  },
+  {
+    "name": "Gather Granite",
+    "title": "Gather Granite",
+    "kind": "gather",
+    "profession": "mining",
+    "level": 18,
+    "location": "Pigmen's Ravine",
+    "region": "Wynn",
+    "startCoords": {
+      "x": -879,
+      "y": 111,
+      "z": -1330
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Gather_Granite",
+    "items": "14 Granite Ingot or 14 Granite Gem",
+    "objective": "Obtain 14 Granite Ingot or 14 Granite Gem",
+    "profXp": "400",
+    "xp": "300"
+  },
+  {
+    "name": "Gather Gold I",
+    "title": "Gather Gold I",
+    "kind": "gather",
+    "profession": "mining",
+    "level": 23,
+    "location": "Roots of Corruption",
+    "region": "Wynn",
+    "startCoords": {
+      "x": 424,
+      "y": 66,
+      "z": -1275
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Gather_Gold_I",
+    "items": "16 Gold Ingot or 16 Gold Gem",
+    "objective": "Obtain 16 Gold Ingot or 16 Gold Gem",
+    "profXp": "740",
+    "xp": "600"
+  },
+  {
+    "name": "Gather Gold II",
+    "title": "Gather Gold II",
+    "kind": "gather",
+    "profession": "mining",
+    "level": 28,
+    "location": "Abandoned Mines",
+    "region": "Wynn",
+    "startCoords": {
+      "x": 833,
+      "y": 38,
+      "z": -1282
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Gather_Gold_II",
+    "items": "24 Gold Ingot or 24 Gold Gem",
+    "objective": "Obtain 24 Gold Ingot or 24 Gold Gem",
+    "profXp": "1100",
+    "xp": "660"
+  },
+  {
+    "name": "Gather Sandstone I",
+    "title": "Gather Sandstone I",
+    "kind": "gather",
+    "profession": "mining",
+    "level": 33,
+    "location": "Desert of Almuj",
+    "region": "Wynn",
+    "startCoords": {
+      "x": 1162,
+      "y": 75,
+      "z": -1849
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Gather_Sandstone_I",
+    "items": "20 Sandstone Ingot or 20 Sandstone Gem",
+    "objective": "Obtain 20 Sandstone Ingot or 20 Sandstone Gem",
+    "profXp": "1500",
+    "xp": "1100"
+  },
+  {
+    "name": "Gather Sandstone II",
+    "title": "Gather Sandstone II",
+    "kind": "gather",
+    "profession": "mining",
+    "level": 38,
+    "location": "Desert of Almuj",
+    "region": "Wynn",
+    "startCoords": {
+      "x": 1444,
+      "y": 88,
+      "z": -2211
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Gather_Sandstone_II",
+    "items": "30 Sandstone Ingot or 30 Sandstone Gem",
+    "objective": "Obtain 30 Sandstone Ingot or 30 Sandstone Gem",
+    "profXp": "2850",
+    "xp": "1700"
+  },
+  {
+    "name": "Gather Iron I",
+    "title": "Gather Iron I",
+    "kind": "gather",
+    "profession": "mining",
+    "level": 43,
+    "location": "Ice Islands",
+    "region": "Ocean",
+    "startCoords": {
+      "x": 1067,
+      "y": 65,
+      "z": -3363
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Gather_Iron_I",
+    "items": "24 Iron Ingot or 24 Iron Gem",
+    "objective": "Obtain 24 Iron Ingot or 24 Iron Gem",
+    "profXp": "3600",
+    "xp": "2600"
+  },
+  {
+    "name": "Gather Iron II",
+    "title": "Gather Iron II",
+    "kind": "gather",
+    "profession": "mining",
+    "level": 48,
+    "location": "Ice Canyon",
+    "region": "Wynn",
+    "startCoords": {
+      "x": -433,
+      "y": 25,
+      "z": -388
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Gather_Iron_II",
+    "items": "36 Iron Ingot or 36 Iron Gem",
+    "objective": "Obtain 36 Iron Ingot or 36 Iron Gem",
+    "profXp": "6500",
+    "xp": "4000"
+  },
+  {
+    "name": "Gather Silver I",
+    "title": "Gather Silver I",
+    "kind": "gather",
+    "profession": "mining",
+    "level": 53,
+    "location": "Olux Swamp",
+    "region": "Gavel",
+    "startCoords": {
+      "x": -1707,
+      "y": 54,
+      "z": -5146
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Gather_Silver_I",
+    "items": "28 Silver Ingot or 28 Silver Gem",
+    "objective": "Obtain 28 Silver Ingot or 28 Silver Gem",
+    "profXp": "10000",
+    "xp": "6500"
+  },
+  {
+    "name": "Gather Silver II",
+    "title": "Gather Silver II",
+    "kind": "gather",
+    "profession": "mining",
+    "level": 58,
+    "location": "Volcanic Isles",
+    "region": "Ocean",
+    "startCoords": {
+      "x": -915,
+      "y": 44,
+      "z": -3809
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Gather_Silver_II",
+    "items": "42 Silver Ingot or 42 Silver Gem",
+    "objective": "Obtain 42 Silver Ingot or 42 Silver Gem",
+    "profXp": "16200",
+    "xp": "10080"
+  },
+  {
+    "name": "Gather Cobalt I",
+    "title": "Gather Cobalt I",
+    "kind": "gather",
+    "profession": "mining",
+    "level": 61,
+    "location": "Dernel Jungle",
+    "region": "Wynn",
+    "startCoords": {
+      "x": -896,
+      "y": 24,
+      "z": -679
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Gather_Cobalt_I",
+    "items": "30 Cobalt Ingot or 30 Cobalt Gem",
+    "objective": "Obtain 30 Cobalt Ingot or 30 Cobalt Gem",
+    "profXp": "19800",
+    "xp": "13200"
+  },
+  {
+    "name": "Gather Cobalt II",
+    "title": "Gather Cobalt II",
+    "kind": "gather",
+    "profession": "mining",
+    "level": 63,
+    "location": "Dark Forest",
+    "region": "Gavel",
+    "startCoords": {
+      "x": -1277,
+      "y": 25,
+      "z": -5528
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Gather_Cobalt_II",
+    "items": "36 Cobalt Ingot or 36 Cobalt Gem",
+    "objective": "Obtain 36 Cobalt Ingot or 36 Cobalt Gem",
+    "profXp": "24000",
+    "xp": "16000"
+  },
+  {
+    "name": "Gather Cobalt III",
+    "title": "Gather Cobalt III",
+    "kind": "gather",
+    "profession": "mining",
+    "level": 68,
+    "location": "Maro Peaks",
+    "region": "Ocean",
+    "startCoords": {
+      "x": 190,
+      "y": 62,
+      "z": -3986
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Gather_Cobalt_III",
+    "items": "44 Cobalt Ingot or 44 Cobalt Gem",
+    "objective": "Obtain 44 Cobalt Ingot or 44 Cobalt Gem",
+    "profXp": "39500",
+    "xp": "26000"
+  },
+  {
+    "name": "Gather Kanderstone I",
+    "title": "Gather Kanderstone I",
+    "kind": "gather",
+    "profession": "mining",
+    "level": 71,
+    "location": "Kander Forest",
+    "region": "Gavel",
+    "startCoords": {
+      "x": -797,
+      "y": 52,
+      "z": -5449
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Gather_Kanderstone_I",
+    "items": "32 Kanderstone Ingot or 32 Kanderstone Gem",
+    "objective": "Obtain 32 Kanderstone Ingot or 32 Kanderstone Gem",
+    "profXp": "47000",
+    "xp": "30000"
+  },
+  {
+    "name": "Gather Kanderstone II",
+    "title": "Gather Kanderstone II",
+    "kind": "gather",
+    "profession": "mining",
+    "level": 73,
+    "location": "Kander Forest",
+    "region": "Gavel",
+    "startCoords": {
+      "x": -715,
+      "y": 45,
+      "z": -5552
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Gather_Kanderstone_II",
+    "items": "40 Kanderstone Ingot or 40 Kanderstone Gem",
+    "objective": "Obtain 40 Kanderstone Ingot or 40 Kanderstone Gem",
+    "profXp": "58000",
+    "xp": "48000"
+  },
+  {
+    "name": "Gather Kanderstone III",
+    "title": "Gather Kanderstone III",
+    "kind": "gather",
+    "profession": "mining",
+    "level": 78,
+    "location": "Kander Forest",
+    "region": "Gavel",
+    "startCoords": {
+      "x": -767,
+      "y": 44,
+      "z": -5151
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Gather_Kanderstone_III",
+    "items": "48 Kanderstone Ingot or 48 Kanderstone Gem",
+    "objective": "Obtain 48 Kanderstone Ingot or 48 Kanderstone Gem",
+    "profXp": "97000",
+    "xp": "77000"
+  },
+  {
+    "name": "Gather Diamonds I",
+    "title": "Gather Diamonds I",
+    "kind": "gather",
+    "profession": "mining",
+    "level": 81,
+    "location": "Canyon of the Lost",
+    "region": "Gavel",
+    "startCoords": {
+      "x": 337,
+      "y": 27,
+      "z": -5356
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Gather_Diamonds_I",
+    "items": "34 Diamond Ingot or 34 Diamond Gem",
+    "objective": "Obtain 34 Diamond Ingot or 34 Diamond Gem",
+    "profXp": "125000",
+    "xp": "99000"
+  },
+  {
+    "name": "Gather Diamonds II",
+    "title": "Gather Diamonds II",
+    "kind": "gather",
+    "profession": "mining",
+    "level": 83,
+    "location": "Canyon of the Lost",
+    "region": "Gavel",
+    "startCoords": {
+      "x": 641,
+      "y": 29,
+      "z": -4793
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Gather_Diamonds_II",
+    "items": "44 Diamond Ingot or 44 Diamond Gem",
+    "objective": "Obtain 44 Diamond Ingot or 44 Diamond Gem",
+    "profXp": "155000",
+    "xp": "130000"
+  },
+  {
+    "name": "Gather Diamonds III",
+    "title": "Gather Diamonds III",
+    "kind": "gather",
+    "profession": "mining",
+    "level": 86,
+    "location": "Canyon of the Lost",
+    "region": "Gavel",
+    "startCoords": {
+      "x": 27,
+      "y": 42,
+      "z": -4672
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Gather_Diamonds_III",
+    "items": "52 Diamond Ingot or 52 Diamond Gem",
+    "objective": "Obtain 52 Diamond Ingot or 52 Diamond Gem",
+    "profXp": "215000",
+    "xp": "157000"
+  },
+  {
+    "name": "Gather Diamonds IV",
+    "title": "Gather Diamonds IV",
+    "kind": "gather",
+    "profession": "mining",
+    "level": 88,
+    "location": "Canyon of the Lost",
+    "region": "Gavel",
+    "startCoords": {
+      "x": 369,
+      "y": 77,
+      "z": -5070
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Gather_Diamonds_IV",
+    "items": "62 Diamond Ingot or 62 Diamond Gem",
+    "objective": "Obtain 62 Diamond Ingot or 62 Diamond Gem",
+    "profXp": "265000",
+    "xp": "207000"
+  },
+  {
+    "name": "Gather Molten Ore I",
+    "title": "Gather Molten Ore I",
+    "kind": "gather",
+    "profession": "mining",
+    "level": 91,
+    "location": "Molten Heights",
+    "region": "Gavel",
+    "startCoords": {
+      "x": 1229,
+      "y": 29,
+      "z": -5470
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Gather_Molten_Ore_I",
+    "items": "36 Molten Ingot or 36 Molten Gem",
+    "objective": "Obtain 36 Molten Ingot or 36 Molten Gem",
+    "profXp": "320000",
+    "xp": "271000"
+  },
+  {
+    "name": "Gather Molten Ore II",
+    "title": "Gather Molten Ore II",
+    "kind": "gather",
+    "profession": "mining",
+    "level": 93,
+    "location": "Molten Heights",
+    "region": "Gavel",
+    "startCoords": {
+      "x": 1394,
+      "y": 68,
+      "z": -5609
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Gather_Molten_Ore_II",
+    "items": "48 Molten Ingot or 48 Molten Gem",
+    "objective": "Obtain 48 Molten Ingot or 48 Molten Gem",
+    "profXp": "395000",
+    "xp": "328000"
+  },
+  {
+    "name": "Gather Molten Ore III",
+    "title": "Gather Molten Ore III",
+    "kind": "gather",
+    "profession": "mining",
+    "level": 96,
+    "location": "Upper Molten Heights",
+    "region": "Gavel",
+    "startCoords": {
+      "x": 1352,
+      "y": 155,
+      "z": -5171
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Gather_Molten_Ore_III",
+    "items": "52 Molten Ingot or 52 Molten Gem",
+    "objective": "Obtain 52 Molten Ingot or 52 Molten Gem",
+    "profXp": "550000",
+    "xp": "427000"
+  },
+  {
+    "name": "Gather Molten Ore IV",
+    "title": "Gather Molten Ore IV",
+    "kind": "gather",
+    "profession": "mining",
+    "level": 98,
+    "location": "Upper Molten Heights",
+    "region": "Gavel",
+    "startCoords": {
+      "x": 1270,
+      "y": 140,
+      "z": -5339
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Gather_Molten_Ore_IV",
+    "items": "62 Molten Ingot or 62 Molten Gem",
+    "objective": "Obtain 62 Molten Ingot or 62 Molten Gem",
+    "profXp": "740000",
+    "xp": "515000"
+  },
+  {
+    "name": "Gather Voidstone I",
+    "title": "Gather Voidstone I",
+    "kind": "gather",
+    "profession": "mining",
+    "level": 101,
+    "location": "The Void",
+    "region": "Gavel",
+    "startCoords": {
+      "x": 14168,
+      "y": 77,
+      "z": -3914
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Gather_Voidstone_I",
+    "items": "42 Voidstone Ingot or 42 Voidstone Gem",
+    "objective": "Obtain 42 Voidstone Ingot or 42 Voidstone Gem",
+    "profXp": "1020000",
+    "xp": "590000"
+  },
+  {
+    "name": "Gather Voidstone II",
+    "title": "Gather Voidstone II",
+    "kind": "gather",
+    "profession": "mining",
+    "level": 103,
+    "location": "The Void",
+    "region": "Gavel",
+    "startCoords": {
+      "x": 14068,
+      "y": 180,
+      "z": -3744
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Gather_Voidstone_II",
+    "items": "56 Voidstone Ingot or 56 Voidstone Gem",
+    "objective": "Obtain 56 Voidstone Ingot or 56 Voidstone Gem",
+    "profXp": "1250000",
+    "xp": "640000"
+  },
+  {
+    "name": "Gather Voidstone III",
+    "title": "Gather Voidstone III",
+    "kind": "gather",
+    "profession": "mining",
+    "level": 104,
+    "location": "The Void",
+    "region": "Gavel",
+    "startCoords": {
+      "x": 13719,
+      "y": 122,
+      "z": -3925
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Gather_Voidstone_III",
+    "items": "70 Voidstone Ingot or 70 Voidstone Gem",
+    "objective": "Obtain 70 Voidstone Ingot or 70 Voidstone Gem",
+    "profXp": "1650000",
+    "xp": "750000"
+  },
+  {
+    "name": "Gather Oak Logs",
+    "title": "Gather Oak Logs",
+    "kind": "gather",
+    "profession": "woodcutting",
+    "level": 8,
+    "location": "Nivla Forest",
+    "region": "Wynn",
+    "startCoords": {
+      "x": -169,
+      "y": 67,
+      "z": -1572
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Gather_Oak_Logs",
+    "items": "12 Oak Wood or 12 Oak Paper",
+    "objective": "Obtain 12 Oak Wood or 12 Oak Paper",
+    "profXp": "120",
+    "xp": "100"
+  },
+  {
+    "name": "Gather Birch Logs",
+    "title": "Gather Birch Logs",
+    "kind": "gather",
+    "profession": "woodcutting",
+    "level": 18,
+    "location": "Detlas Suburbs",
+    "region": "Wynn",
+    "startCoords": {
+      "x": 182,
+      "y": 67,
+      "z": -1597
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Gather_Birch_Logs",
+    "items": "14 Birch Wood or 14 Birch Paper",
+    "objective": "Obtain 14 Birch Wood or 14 Birch Paper",
+    "profXp": "400",
+    "xp": "300"
+  },
+  {
+    "name": "Gather Willow Logs I",
+    "title": "Gather Willow Logs I",
+    "kind": "gather",
+    "profession": "woodcutting",
+    "level": 23,
+    "location": "Nemract",
+    "region": "Wynn",
+    "startCoords": {
+      "x": 16,
+      "y": 37,
+      "z": -2203
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Gather_Willow_Logs_I",
+    "items": "16 Willow Wood or 16 Willow Paper",
+    "objective": "Obtain 16 Willow Wood or 16 Willow Paper",
+    "profXp": "740",
+    "xp": "600"
+  },
+  {
+    "name": "Gather Willow Logs II",
+    "title": "Gather Willow Logs II",
+    "kind": "gather",
+    "profession": "woodcutting",
+    "level": 28,
+    "location": "Ancient Nemract",
+    "region": "Wynn",
+    "startCoords": {
+      "x": 223,
+      "y": 43,
+      "z": -2047
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Gather_Willow_Logs_II",
+    "items": "24 Willow Wood or 24 Willow Paper",
+    "objective": "Obtain 24 Willow Wood or 24 Willow Paper",
+    "profXp": "1100",
+    "xp": "660"
+  },
+  {
+    "name": "Gather Acacia Logs I",
+    "title": "Gather Acacia Logs I",
+    "kind": "gather",
+    "profession": "woodcutting",
+    "level": 33,
+    "location": "Savannah",
+    "region": "Wynn",
+    "startCoords": {
+      "x": 630,
+      "y": 64,
+      "z": -1978
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Gather_Acacia_Logs_I",
+    "items": "20 Acacia Wood or 20 Acacia Paper",
+    "objective": "Obtain 20 Acacia Wood or 20 Acacia Paper",
+    "profXp": "1500",
+    "xp": "1100"
+  },
+  {
+    "name": "Gather Acacia Logs II",
+    "title": "Gather Acacia Logs II",
+    "kind": "gather",
+    "profession": "woodcutting",
+    "level": 38,
+    "location": "Mesa",
+    "region": "Wynn",
+    "startCoords": {
+      "x": 1226,
+      "y": 116,
+      "z": -1391
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Gather_Acacia_Logs_II",
+    "items": "30 Acacia Wood or 30 Acacia Paper",
+    "objective": "Obtain 30 Acacia Wood or 30 Acacia Paper",
+    "profXp": "2850",
+    "xp": "1700"
+  },
+  {
+    "name": "Gather Spruce Logs I",
+    "title": "Gather Spruce Logs I",
+    "kind": "gather",
+    "profession": "woodcutting",
+    "level": 43,
+    "location": "Nesaak Forest",
+    "region": "Wynn",
+    "startCoords": {
+      "x": -28,
+      "y": 72,
+      "z": -738
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Gather_Spruce_Logs_I",
+    "items": "24 Spruce Wood or 24 Spruce Paper",
+    "objective": "Obtain 24 Spruce Wood or 24 Spruce Paper",
+    "profXp": "3600",
+    "xp": "2600"
+  },
+  {
+    "name": "Gather Spruce Logs II",
+    "title": "Gather Spruce Logs II",
+    "kind": "gather",
+    "profession": "woodcutting",
+    "level": 48,
+    "location": "Nesaak Forest",
+    "region": "Wynn",
+    "startCoords": {
+      "x": -175,
+      "y": 66,
+      "z": -923
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Gather_Spruce_Logs_II",
+    "items": "36 Spruce Wood or 36 Spruce Paper",
+    "objective": "Obtain 36 Spruce Wood or 36 Spruce Paper",
+    "profXp": "6500",
+    "xp": "4000"
+  },
+  {
+    "name": "Gather Jungle Logs I",
+    "title": "Gather Jungle Logs I",
+    "kind": "gather",
+    "profession": "woodcutting",
+    "level": 53,
+    "location": "Jungle",
+    "region": "Wynn",
+    "startCoords": {
+      "x": -571,
+      "y": 62,
+      "z": -738
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Gather_Jungle_Logs_I",
+    "items": "28 Jungle Wood or 28 Jungle Paper",
+    "objective": "Obtain 28 Jungle Wood or 28 Jungle Paper",
+    "profXp": "10000",
+    "xp": "6500"
+  },
+  {
+    "name": "Gather Jungle Logs II",
+    "title": "Gather Jungle Logs II",
+    "kind": "gather",
+    "profession": "woodcutting",
+    "level": 58,
+    "location": "Jungle",
+    "region": "Wynn",
+    "startCoords": {
+      "x": -685,
+      "y": 58,
+      "z": -884
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Gather_Jungle_Logs_II",
+    "items": "42 Jungle Wood or 42 Jungle Paper",
+    "objective": "Obtain 42 Jungle Wood or 42 Jungle Paper",
+    "profXp": "16200",
+    "xp": "10080"
+  },
+  {
+    "name": "Gather Dark Logs I",
+    "title": "Gather Dark Logs I",
+    "kind": "gather",
+    "profession": "woodcutting",
+    "level": 61,
+    "location": "Dark Forest",
+    "region": "Gavel",
+    "startCoords": {
+      "x": -1253,
+      "y": 42,
+      "z": -5385
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Gather_Dark_Logs_I",
+    "items": "30 Dark Wood or 30 Dark Paper",
+    "objective": "Obtain 30 Dark Wood or 30 Dark Paper",
+    "profXp": "19800",
+    "xp": "13200"
+  },
+  {
+    "name": "Gather Dark Logs II",
+    "title": "Gather Dark Logs II",
+    "kind": "gather",
+    "profession": "woodcutting",
+    "level": 63,
+    "location": "Dark Forest",
+    "region": "Gavel",
+    "startCoords": {
+      "x": -1066,
+      "y": 43,
+      "z": -5156
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Gather_Dark_Logs_II",
+    "items": "36 Dark Wood or 36 Dark Paper",
+    "objective": "Obtain 36 Dark Wood or 36 Dark Paper",
+    "profXp": "24000",
+    "xp": "16000"
+  },
+  {
+    "name": "Gather Dark Logs III",
+    "title": "Gather Dark Logs III",
+    "kind": "gather",
+    "profession": "woodcutting",
+    "level": 68,
+    "location": "Dead Island",
+    "region": "Ocean",
+    "startCoords": {
+      "x": 952,
+      "y": 47,
+      "z": -3883
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Gather_Dark_Logs_III",
+    "items": "44 Dark Wood or 44 Dark Paper",
+    "objective": "Obtain 44 Dark Wood or 44 Dark Paper",
+    "profXp": "39500",
+    "xp": "26000"
+  },
+  {
+    "name": "Gather Light Logs I",
+    "title": "Gather Light Logs I",
+    "kind": "gather",
+    "profession": "woodcutting",
+    "level": 71,
+    "location": "Pre-Light Forest",
+    "region": "Gavel",
+    "startCoords": {
+      "x": -1229,
+      "y": 42,
+      "z": -4633
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Gather_Light_Logs_I",
+    "items": "32 Light Wood or 32 Light Paper",
+    "objective": "Obtain 32 Light Wood or 32 Light Paper",
+    "profXp": "47000",
+    "xp": "30000"
+  },
+  {
+    "name": "Gather Light Logs II",
+    "title": "Gather Light Logs II",
+    "kind": "gather",
+    "profession": "woodcutting",
+    "level": 73,
+    "location": "Light Forest",
+    "region": "Gavel",
+    "startCoords": {
+      "x": -1156,
+      "y": 46,
+      "z": -4760
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Gather_Light_Logs_II",
+    "items": "40 Light Wood or 40 Light Paper",
+    "objective": "Obtain 40 Light Wood or 40 Light Paper",
+    "profXp": "58000",
+    "xp": "48000"
+  },
+  {
+    "name": "Gather Light Logs III",
+    "title": "Gather Light Logs III",
+    "kind": "gather",
+    "profession": "woodcutting",
+    "level": 78,
+    "location": "Light Forest",
+    "region": "Gavel",
+    "startCoords": {
+      "x": -941,
+      "y": 44,
+      "z": -4896
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Gather_Light_Logs_III",
+    "items": "48 Light Wood or 48 Light Paper",
+    "objective": "Obtain 48 Light Wood or 48 Light Paper",
+    "profXp": "97000",
+    "xp": "77000"
+  },
+  {
+    "name": "Gather Pine Logs I",
+    "title": "Gather Pine Logs I",
+    "kind": "gather",
+    "profession": "woodcutting",
+    "level": 81,
+    "location": "Canyon of the Lost",
+    "region": "Gavel",
+    "startCoords": {
+      "x": 81,
+      "y": 54,
+      "z": -5289
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Gather_Pine_Logs_I",
+    "items": "34 Pine Wood or 34 Pine Paper",
+    "objective": "Obtain 34 Pine Wood or 34 Pine Paper",
+    "profXp": "125000",
+    "xp": "99000"
+  },
+  {
+    "name": "Gather Pine Logs II",
+    "title": "Gather Pine Logs II",
+    "kind": "gather",
+    "profession": "woodcutting",
+    "level": 83,
+    "location": "Canyon of the Lost",
+    "region": "Gavel",
+    "startCoords": {
+      "x": 646,
+      "y": 77,
+      "z": -5058
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Gather_Pine_Logs_II",
+    "items": "44 Pine Wood or 44 Pine Paper",
+    "objective": "Obtain 44 Pine Wood or 44 Pine Paper",
+    "profXp": "155000",
+    "xp": "130000"
+  },
+  {
+    "name": "Gather Pine Logs III",
+    "title": "Gather Pine Logs III",
+    "kind": "gather",
+    "profession": "woodcutting",
+    "level": 86,
+    "location": "Corkus",
+    "region": "Corkus",
+    "startCoords": {
+      "x": -1339,
+      "y": 113,
+      "z": -2870
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Gather_Pine_Logs_III",
+    "items": "52 Pine Wood or 52 Pine Paper",
+    "objective": "Obtain 52 Pine Wood or 52 Pine Paper",
+    "profXp": "215000",
+    "xp": "157000"
+  },
+  {
+    "name": "Gather Bamboo",
+    "title": "Gather Bamboo",
+    "kind": "gather",
+    "profession": "woodcutting",
+    "level": 88,
+    "location": "Canyon of the Lost",
+    "region": "Gavel",
+    "startCoords": {
+      "x": 87,
+      "y": 81,
+      "z": -4340
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Gather_Bamboo",
+    "items": "26 Bamboo",
+    "objective": "Obtain 26 Bamboo",
+    "profXp": "250000",
+    "xp": "207000"
+  },
+  {
+    "name": "Gather Avo Logs I",
+    "title": "Gather Avo Logs I",
+    "kind": "gather",
+    "profession": "woodcutting",
+    "level": 91,
+    "location": "Corkus",
+    "region": "Corkus",
+    "startCoords": {
+      "x": -1710,
+      "y": 67,
+      "z": -2802
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Gather_Avo_Logs_I",
+    "items": "36 Avo Wood or 36 Avo Paper",
+    "objective": "Obtain 36 Avo Wood or 36 Avo Paper",
+    "profXp": "320000",
+    "xp": "271000"
+  },
+  {
+    "name": "Gather Avo Logs II",
+    "title": "Gather Avo Logs II",
+    "kind": "gather",
+    "profession": "woodcutting",
+    "level": 93,
+    "location": "Avos Territory",
+    "region": "Corkus",
+    "startCoords": {
+      "x": -1836,
+      "y": 105,
+      "z": -2906
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Gather_Avo_Logs_II",
+    "items": "48 Avo Wood or 48 Avo Paper",
+    "objective": "Obtain 48 Avo Wood or 48 Avo Paper",
+    "profXp": "395000",
+    "xp": "328000"
+  },
+  {
+    "name": "Gather Flerisi Tree",
+    "title": "Gather Flerisi Tree",
+    "kind": "gather",
+    "profession": "woodcutting",
+    "level": 95,
+    "location": "Molten Heights",
+    "region": "Gavel",
+    "startCoords": {
+      "x": 1375,
+      "y": 141,
+      "z": -5330
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Gather_Flerisi_Tree",
+    "items": "14 Unrefined Smouldering Wood",
+    "objective": "Obtain 14 Unrefined Smouldering Wood",
+    "profXp": "450000",
+    "xp": "300000"
+  },
+  {
+    "name": "Gather Avo Logs III",
+    "title": "Gather Avo Logs III",
+    "kind": "gather",
+    "profession": "woodcutting",
+    "level": 96,
+    "location": "Corkus",
+    "region": "Corkus",
+    "startCoords": {
+      "x": -1739,
+      "y": 76,
+      "z": -2469
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Gather_Avo_Logs_III",
+    "items": "52 Avo Wood or 52 Avo Paper",
+    "objective": "Obtain 52 Avo Wood or 52 Avo Paper",
+    "profXp": "550000",
+    "xp": "427000"
+  },
+  {
+    "name": "Gather Avo Logs IV",
+    "title": "Gather Avo Logs IV",
+    "kind": "gather",
+    "profession": "woodcutting",
+    "level": 98,
+    "location": "Corkus",
+    "region": "Corkus",
+    "startCoords": {
+      "x": -1686,
+      "y": 75,
+      "z": -2187
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Gather_Avo_Logs_IV",
+    "items": "62 Avo Wood or 62 Avo Paper",
+    "objective": "Obtain 62 Avo Wood or 62 Avo Paper",
+    "profXp": "740000",
+    "xp": "515000"
+  },
+  {
+    "name": "Gather Sky Logs I",
+    "title": "Gather Sky Logs I",
+    "kind": "gather",
+    "profession": "woodcutting",
+    "level": 101,
+    "location": "Sky Islands",
+    "region": "Gavel",
+    "startCoords": {
+      "x": 1300,
+      "y": 116,
+      "z": -4735
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Gather_Sky_Logs_I",
+    "items": "42 Sky Wood or 42 Sky Paper",
+    "objective": "Obtain 42 Sky Wood or 42 Sky Paper",
+    "profXp": "1020000",
+    "xp": "590000"
+  },
+  {
+    "name": "Gather Sky Logs II",
+    "title": "Gather Sky Logs II",
+    "kind": "gather",
+    "profession": "woodcutting",
+    "level": 103,
+    "location": "Sky Islands",
+    "region": "Gavel",
+    "startCoords": {
+      "x": 1272,
+      "y": 65,
+      "z": -4701
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Gather_Sky_Logs_II",
+    "items": "56 Sky Wood or 56 Sky Paper",
+    "objective": "Obtain 56 Sky Wood or 56 Sky Paper",
+    "profXp": "1250000",
+    "xp": "640000"
+  },
+  {
+    "name": "Gather Sky Logs III",
+    "title": "Gather Sky Logs III",
+    "kind": "gather",
+    "profession": "woodcutting",
+    "level": 104,
+    "location": "Sky Islands",
+    "region": "Gavel",
+    "startCoords": {
+      "x": 732,
+      "y": 95,
+      "z": -4634
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Gather_Sky_Logs_III",
+    "items": "70 Sky Wood or 70 Sky Paper",
+    "objective": "Obtain 70 Sky Wood or 70 Sky Paper",
+    "profXp": "1650000",
+    "xp": "750000"
+  },
+  {
+    "name": "Gather Wheat",
+    "title": "Gather Wheat",
+    "kind": "gather",
+    "profession": "farming",
+    "level": 8,
+    "location": "Ragni",
+    "region": "Wynn",
+    "startCoords": {
+      "x": -781,
+      "y": 66,
+      "z": -1742
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Gather_Wheat",
+    "items": "12 Wheat String or 12 Wheat Grains",
+    "objective": "Obtain 12 Wheat String or 12 Wheat Grains",
+    "profXp": "120",
+    "xp": "100"
+  },
+  {
+    "name": "Gather Barley",
+    "title": "Gather Barley",
+    "kind": "gather",
+    "profession": "farming",
+    "level": 18,
+    "location": "Time Valley",
+    "region": "Wynn",
+    "startCoords": {
+      "x": -539,
+      "y": 101,
+      "z": -1306
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Gather_Barley",
+    "items": "14 Barley String or 14 Barley Grains",
+    "objective": "Obtain 14 Barley String or 14 Barley Grains",
+    "profXp": "400",
+    "xp": "300"
+  },
+  {
+    "name": "Gather Oats I",
+    "title": "Gather Oats I",
+    "kind": "gather",
+    "profession": "farming",
+    "level": 23,
+    "location": "Rooster Island",
+    "region": "Ocean",
+    "startCoords": {
+      "x": -48,
+      "y": 36,
+      "z": -2500
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Gather_Oats_I",
+    "items": "16 Oats String or 16 Oats Grains",
+    "objective": "Obtain 16 Oats String or 16 Oats Grains",
+    "profXp": "740",
+    "xp": "600"
+  },
+  {
+    "name": "Gather Oats II",
+    "title": "Gather Oats II",
+    "kind": "gather",
+    "profession": "farming",
+    "level": 28,
+    "location": "Ternaves",
+    "region": "Wynn",
+    "startCoords": {
+      "x": 788,
+      "y": 71,
+      "z": -1559
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Gather_Oats_II",
+    "items": "24 Oats String or 24 Oats Grains",
+    "objective": "Obtain 24 Oats String or 24 Oats Grains",
+    "profXp": "1100",
+    "xp": "660"
+  },
+  {
+    "name": "Gather Malt I",
+    "title": "Gather Malt I",
+    "kind": "gather",
+    "profession": "farming",
+    "level": 33,
+    "location": "Desert of Almuj",
+    "region": "Wynn",
+    "startCoords": {
+      "x": 1280,
+      "y": 77,
+      "z": -1981
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Gather_Malt_I",
+    "items": "20 Malt String or 20 Malt Grains",
+    "objective": "Obtain 20 Malt String or 20 Malt Grains",
+    "profXp": "1500",
+    "xp": "1100"
+  },
+  {
+    "name": "Gather Malt II",
+    "title": "Gather Malt II",
+    "kind": "gather",
+    "profession": "farming",
+    "level": 38,
+    "location": "Eagle Tribe",
+    "region": "Wynn",
+    "startCoords": {
+      "x": 1427,
+      "y": 88,
+      "z": -1607
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Gather_Malt_II",
+    "items": "30 Malt String or 30 Malt Grains",
+    "objective": "Obtain 30 Malt String or 30 Malt Grains",
+    "profXp": "2850",
+    "xp": "1700"
+  },
+  {
+    "name": "Gather Hops I",
+    "title": "Gather Hops I",
+    "kind": "gather",
+    "profession": "farming",
+    "level": 43,
+    "location": "Bucie",
+    "region": "Gavel",
+    "startCoords": {
+      "x": -1557,
+      "y": 50,
+      "z": -4987
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Gather_Hops_I",
+    "items": "24 Hops String or 24 Hops Grains",
+    "objective": "Obtain 24 Hops String or 24 Hops Grains",
+    "profXp": "3600",
+    "xp": "2600"
+  },
+  {
+    "name": "Gather Hops II",
+    "title": "Gather Hops II",
+    "kind": "gather",
+    "profession": "farming",
+    "level": 48,
+    "location": "Llevigar Plains",
+    "region": "Gavel",
+    "startCoords": {
+      "x": -1793,
+      "y": 54,
+      "z": -4938
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Gather_Hops_II",
+    "items": "36 Hops String or 36 Hops Grains",
+    "objective": "Obtain 36 Hops String or 36 Hops Grains",
+    "profXp": "6500",
+    "xp": "4000"
+  },
+  {
+    "name": "Gather Rye I",
+    "title": "Gather Rye I",
+    "kind": "gather",
+    "profession": "farming",
+    "level": 53,
+    "location": "Olux Swamp",
+    "region": "Gavel",
+    "startCoords": {
+      "x": -2191,
+      "y": 59,
+      "z": -5416
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Gather_Rye_I",
+    "items": "28 Rye String or 28 Rye Grains",
+    "objective": "Obtain 28 Rye String or 28 Rye Grains",
+    "profXp": "10000",
+    "xp": "6500"
+  },
+  {
+    "name": "Gather Rye II",
+    "title": "Gather Rye II",
+    "kind": "gather",
+    "profession": "farming",
+    "level": 58,
+    "location": "Olux Swamp",
+    "region": "Gavel",
+    "startCoords": {
+      "x": -1903,
+      "y": 56,
+      "z": -5278
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Gather_Rye_II",
+    "items": "42 Rye String or 42 Rye Grains",
+    "objective": "Obtain 42 Rye String or 42 Rye Grains",
+    "profXp": "16200",
+    "xp": "10080"
+  },
+  {
+    "name": "Gather Millet I",
+    "title": "Gather Millet I",
+    "kind": "gather",
+    "profession": "farming",
+    "level": 61,
+    "location": "Pre-Light Forest",
+    "region": "Gavel",
+    "startCoords": {
+      "x": -1385,
+      "y": 42,
+      "z": -4541
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Gather_Millet_I",
+    "items": "30 Millet String or 30 Millet Grains",
+    "objective": "Obtain 30 Millet String or 30 Millet Grains",
+    "profXp": "19800",
+    "xp": "13200"
+  },
+  {
+    "name": "Gather Millet II",
+    "title": "Gather Millet II",
+    "kind": "gather",
+    "profession": "farming",
+    "level": 63,
+    "location": "Pre-Light Forest",
+    "region": "Gavel",
+    "startCoords": {
+      "x": -1278,
+      "y": 44,
+      "z": -4547
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Gather_Millet_II",
+    "items": "36 Millet String or 36 Millet Grains",
+    "objective": "Obtain 36 Millet String or 36 Millet Grains",
+    "profXp": "24000",
+    "xp": "16000"
+  },
+  {
+    "name": "Gather Millet III",
+    "title": "Gather Millet III",
+    "kind": "gather",
+    "profession": "farming",
+    "level": 68,
+    "location": "Aldorei Valley",
+    "region": "Gavel",
+    "startCoords": {
+      "x": -733,
+      "y": 75,
+      "z": -4494
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Gather_Millet_III",
+    "items": "44 Millet String or 44 Millet Grains",
+    "objective": "Obtain 44 Millet String or 44 Millet Grains",
+    "profXp": "39500",
+    "xp": "26000"
+  },
+  {
+    "name": "Gather Decay Roots I",
+    "title": "Gather Decay Roots I",
+    "kind": "gather",
+    "profession": "farming",
+    "level": 71,
+    "location": "Kander Forest",
+    "region": "Gavel",
+    "startCoords": {
+      "x": -950,
+      "y": 47,
+      "z": -5291
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Gather_Decay_Roots_I",
+    "items": "32 Decay String or 32 Decay Grains",
+    "objective": "Obtain 32 Decay String or 32 Decay Grains",
+    "profXp": "47000",
+    "xp": "30000"
+  },
+  {
+    "name": "Gather Decay Roots II",
+    "title": "Gather Decay Roots II",
+    "kind": "gather",
+    "profession": "farming",
+    "level": 73,
+    "location": "Kander Forest",
+    "region": "Gavel",
+    "startCoords": {
+      "x": -623,
+      "y": 42,
+      "z": -5124
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Gather_Decay_Roots_II",
+    "items": "40 Decay String or 40 Decay Grains",
+    "objective": "Obtain 40 Decay String or 40 Decay Grains",
+    "profXp": "58000",
+    "xp": "48000"
+  },
+  {
+    "name": "Gather Decay Roots III",
+    "title": "Gather Decay Roots III",
+    "kind": "gather",
+    "profession": "farming",
+    "level": 78,
+    "location": "Kander Forest",
+    "region": "Gavel",
+    "startCoords": {
+      "x": -725,
+      "y": 44,
+      "z": -5009
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Gather_Decay_Roots_III",
+    "items": "48 Decay String or 48 Decay Grains",
+    "objective": "Obtain 48 Decay String or 48 Decay Grains",
+    "profXp": "97000",
+    "xp": "77000"
+  },
+  {
+    "name": "Gather Rice I",
+    "title": "Gather Rice I",
+    "kind": "gather",
+    "profession": "farming",
+    "level": 81,
+    "location": "Canyon of the Lost",
+    "region": "Gavel",
+    "startCoords": {
+      "x": 366,
+      "y": 30,
+      "z": -5160
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Gather_Rice_I",
+    "items": "34 Rice String or 34 Rice Grains",
+    "objective": "Obtain 34 Rice String or 34 Rice Grains",
+    "profXp": "125000",
+    "xp": "99000"
+  },
+  {
+    "name": "Gather Rice II",
+    "title": "Gather Rice II",
+    "kind": "gather",
+    "profession": "farming",
+    "level": 83,
+    "location": "Canyon of the Lost",
+    "region": "Gavel",
+    "startCoords": {
+      "x": 534,
+      "y": 28,
+      "z": -5157
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Gather_Rice_II",
+    "items": "44 Rice String or 44 Rice Grains",
+    "objective": "Obtain 44 Rice String or 44 Rice Grains",
+    "profXp": "155000",
+    "xp": "130000"
+  },
+  {
+    "name": "Gather Rice III",
+    "title": "Gather Rice III",
+    "kind": "gather",
+    "profession": "farming",
+    "level": 86,
+    "location": "Canyon of the Lost",
+    "region": "Gavel",
+    "startCoords": {
+      "x": 743,
+      "y": 44,
+      "z": -5318
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Gather_Rice_III",
+    "items": "52 Rice String or 52 Rice Grains",
+    "objective": "Obtain 52 Rice String or 52 Rice Grains",
+    "profXp": "215000",
+    "xp": "157000"
+  },
+  {
+    "name": "Gather Rice IV",
+    "title": "Gather Rice IV",
+    "kind": "gather",
+    "profession": "farming",
+    "level": 88,
+    "location": "Canyon of the Lost",
+    "region": "Gavel",
+    "startCoords": {
+      "x": 79,
+      "y": 44,
+      "z": -4772
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Gather_Rice_IV",
+    "items": "62 Rice String or 62 Rice Grains",
+    "objective": "Obtain 62 Rice String or 62 Rice Grains",
+    "profXp": "265000",
+    "xp": "207000"
+  },
+  {
+    "name": "Gather Sorghum I",
+    "title": "Gather Sorghum I",
+    "kind": "gather",
+    "profession": "farming",
+    "level": 91,
+    "location": "Avos Territory",
+    "region": "Corkus",
+    "startCoords": {
+      "x": -1386,
+      "y": 123,
+      "z": -3023
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Gather_Sorghum_I",
+    "items": "36 Sorghum String or 36 Sorghum Grains",
+    "objective": "Obtain 36 Sorghum String or 36 Sorghum Grains",
+    "profXp": "320000",
+    "xp": "271000"
+  },
+  {
+    "name": "Gather Sorghum II",
+    "title": "Gather Sorghum II",
+    "kind": "gather",
+    "profession": "farming",
+    "level": 93,
+    "location": "Corkus",
+    "region": "Corkus",
+    "startCoords": {
+      "x": -1433,
+      "y": 71,
+      "z": -2280
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Gather_Sorghum_II",
+    "items": "48 Sorghum String or 48 Sorghum Grains",
+    "objective": "Obtain 48 Sorghum String or 48 Sorghum Grains",
+    "profXp": "395000",
+    "xp": "328000"
+  },
+  {
+    "name": "Gather Sorghum III",
+    "title": "Gather Sorghum III",
+    "kind": "gather",
+    "profession": "farming",
+    "level": 96,
+    "location": "Avos Territory",
+    "region": "Corkus",
+    "startCoords": {
+      "x": -1757,
+      "y": 125,
+      "z": -3330
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Gather_Sorghum_III",
+    "items": "52 Sorghum String or 52 Sorghum Grains",
+    "objective": "Obtain 52 Sorghum String or 52 Sorghum Grains",
+    "profXp": "550000",
+    "xp": "427000"
+  },
+  {
+    "name": "Gather Sorghum IV",
+    "title": "Gather Sorghum IV",
+    "kind": "gather",
+    "profession": "farming",
+    "level": 98,
+    "location": "Avos Territory",
+    "region": "Corkus",
+    "startCoords": {
+      "x": -1838,
+      "y": 106,
+      "z": -3282
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Gather_Sorghum_IV",
+    "items": "62 Sorghum String or 62 Sorghum Grains",
+    "objective": "Obtain 62 Sorghum String or 62 Sorghum Grains",
+    "profXp": "740000",
+    "xp": "515000"
+  },
+  {
+    "name": "Gather Hemp I",
+    "title": "Gather Hemp I",
+    "kind": "gather",
+    "profession": "farming",
+    "level": 101,
+    "location": "Sky Islands",
+    "region": "Gavel",
+    "startCoords": {
+      "x": 1098,
+      "y": 115,
+      "z": -4445
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Gather_Hemp_I",
+    "items": "42 Hemp String or 42 Hemp Grains",
+    "objective": "Obtain 42 Hemp String or 42 Hemp Grains",
+    "profXp": "1020000",
+    "xp": "590000"
+  },
+  {
+    "name": "Gather Hemp II",
+    "title": "Gather Hemp II",
+    "kind": "gather",
+    "profession": "farming",
+    "level": 103,
+    "location": "Sky Islands",
+    "region": "Gavel",
+    "startCoords": {
+      "x": 1316,
+      "y": 118,
+      "z": -4799
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Gather_Hemp_II",
+    "items": "56 Hemp String or 56 Hemp Grains",
+    "objective": "Obtain 56 Hemp String or 56 Hemp Grains",
+    "profXp": "1250000",
+    "xp": "640000"
+  },
+  {
+    "name": "Gather Hemp III",
+    "title": "Gather Hemp III",
+    "kind": "gather",
+    "profession": "farming",
+    "level": 104,
+    "location": "Sky Islands",
+    "region": "Gavel",
+    "startCoords": {
+      "x": 857,
+      "y": 40,
+      "z": -4410
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Gather_Hemp_III",
+    "items": "70 Hemp String or 70 Hemp Grains",
+    "objective": "Obtain 70 Hemp String or 70 Hemp Grains",
+    "profXp": "1650000",
+    "xp": "750000"
+  },
+  {
+    "name": "Gather Gudgeon",
+    "title": "Gather Gudgeon",
+    "kind": "gather",
+    "profession": "fishing",
+    "level": 8,
+    "location": "Emerald Trail",
+    "region": "Wynn",
+    "startCoords": {
+      "x": -637,
+      "y": 67,
+      "z": -1558
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Gather_Gudgeon",
+    "items": "12 Gudgeon Oil or 12 Gudgeon Meat",
+    "objective": "Obtain 12 Gudgeon Oil or 12 Gudgeon Meat",
+    "profXp": "120",
+    "xp": "100"
+  },
+  {
+    "name": "Gather Trout",
+    "title": "Gather Trout",
+    "kind": "gather",
+    "profession": "fishing",
+    "level": 18,
+    "location": "Detlas Suburbs",
+    "region": "Wynn",
+    "startCoords": {
+      "x": 53,
+      "y": 60,
+      "z": -1547
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Gather_Trout",
+    "items": "14 Trout Oil or 14 Trout Meat",
+    "objective": "Obtain 14 Trout Oil or 14 Trout Meat",
+    "profXp": "400",
+    "xp": "300"
+  },
+  {
+    "name": "Gather Salmon I",
+    "title": "Gather Salmon I",
+    "kind": "gather",
+    "profession": "fishing",
+    "level": 23,
+    "location": "Nemract",
+    "region": "Wynn",
+    "startCoords": {
+      "x": 220,
+      "y": 34,
+      "z": -2131
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Gather_Salmon_I",
+    "items": "16 Salmon Oil or 16 Salmon Meat",
+    "objective": "Obtain 16 Salmon Oil or 16 Salmon Meat",
+    "profXp": "740",
+    "xp": "600"
+  },
+  {
+    "name": "Gather Salmon II",
+    "title": "Gather Salmon II",
+    "kind": "gather",
+    "profession": "fishing",
+    "level": 28,
+    "location": "Saint's Row",
+    "region": "Wynn",
+    "startCoords": {
+      "x": 371,
+      "y": 35,
+      "z": -2114
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Gather_Salmon_II",
+    "items": "24 Salmon Oil or 24 Salmon Meat",
+    "objective": "Obtain 24 Salmon Oil or 24 Salmon Meat",
+    "profXp": "1100",
+    "xp": "660"
+  },
+  {
+    "name": "Gather Carp I",
+    "title": "Gather Carp I",
+    "kind": "gather",
+    "profession": "fishing",
+    "level": 33,
+    "location": "Desert of Almuj",
+    "region": "Wynn",
+    "startCoords": {
+      "x": 1318,
+      "y": 88,
+      "z": -2298
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Gather_Carp_I",
+    "items": "20 Carp Oil or 20 Carp Meat",
+    "objective": "Obtain 20 Carp Oil or 20 Carp Meat",
+    "profXp": "1500",
+    "xp": "1100"
+  },
+  {
+    "name": "Gather Carp II",
+    "title": "Gather Carp II",
+    "kind": "gather",
+    "profession": "fishing",
+    "level": 38,
+    "location": "Mesa",
+    "region": "Wynn",
+    "startCoords": {
+      "x": 1070,
+      "y": 30,
+      "z": -1423
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Gather_Carp_II",
+    "items": "30 Carp Oil or 30 Carp Meat",
+    "objective": "Obtain 30 Carp Oil or 30 Carp Meat",
+    "profXp": "2850",
+    "xp": "1700"
+  },
+  {
+    "name": "Gather Icefish I",
+    "title": "Gather Icefish I",
+    "kind": "gather",
+    "profession": "fishing",
+    "level": 43,
+    "location": "Nesaak",
+    "region": "Wynn",
+    "startCoords": {
+      "x": 49,
+      "y": 72,
+      "z": -669
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Gather_Icefish_I",
+    "items": "24 Icefish Oil or 24 Icefish Meat",
+    "objective": "Obtain 24 Icefish Oil or 24 Icefish Meat",
+    "profXp": "3600",
+    "xp": "2600"
+  },
+  {
+    "name": "Gather Icefish II",
+    "title": "Gather Icefish II",
+    "kind": "gather",
+    "profession": "fishing",
+    "level": 48,
+    "location": "Ice Islands",
+    "region": "Ocean",
+    "startCoords": {
+      "x": 868,
+      "y": 39,
+      "z": -3369
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Gather_Icefish_II",
+    "items": "36 Icefish Oil or 36 Icefish Meat",
+    "objective": "Obtain 36 Icefish Oil or 36 Icefish Meat",
+    "profXp": "6500",
+    "xp": "4000"
+  },
+  {
+    "name": "Gather Piranha I",
+    "title": "Gather Piranha I",
+    "kind": "gather",
+    "profession": "fishing",
+    "level": 53,
+    "location": "Jungle",
+    "region": "Wynn",
+    "startCoords": {
+      "x": -667,
+      "y": 62,
+      "z": -637
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Gather_Piranha_I",
+    "items": "28 Piranha Oil or 28 Piranha Meat",
+    "objective": "Obtain 28 Piranha Oil or 28 Piranha Meat",
+    "profXp": "10000",
+    "xp": "6500"
+  },
+  {
+    "name": "Gather Piranha II",
+    "title": "Gather Piranha II",
+    "kind": "gather",
+    "profession": "fishing",
+    "level": 58,
+    "location": "Iboju Village",
+    "region": "Wynn",
+    "startCoords": {
+      "x": -731,
+      "y": 83,
+      "z": -748
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Gather_Piranha_II",
+    "items": "42 Piranha Oil or 42 Piranha Meat",
+    "objective": "Obtain 42 Piranha Oil or 42 Piranha Meat",
+    "profXp": "16200",
+    "xp": "10080"
+  },
+  {
+    "name": "Gather Koi I",
+    "title": "Gather Koi I",
+    "kind": "gather",
+    "profession": "fishing",
+    "level": 61,
+    "location": "Dernel Jungle",
+    "region": "Wynn",
+    "startCoords": {
+      "x": -623,
+      "y": 22,
+      "z": -531
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Gather_Koi_I",
+    "items": "30 Koi Oil or 30 Koi Meat",
+    "objective": "Obtain 30 Koi Oil or 30 Koi Meat",
+    "profXp": "19800",
+    "xp": "13200"
+  },
+  {
+    "name": "Gather Koi II",
+    "title": "Gather Koi II",
+    "kind": "gather",
+    "profession": "fishing",
+    "level": 63,
+    "location": "Dernel Jungle",
+    "region": "Wynn",
+    "startCoords": {
+      "x": -831,
+      "y": 23,
+      "z": -410
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Gather_Koi_II",
+    "items": "36 Koi Oil or 36 Koi Meat",
+    "objective": "Obtain 36 Koi Oil or 36 Koi Meat",
+    "profXp": "24000",
+    "xp": "16000"
+  },
+  {
+    "name": "Gather Koi III",
+    "title": "Gather Koi III",
+    "kind": "gather",
+    "profession": "fishing",
+    "level": 68,
+    "location": "Dark Forest",
+    "region": "Gavel",
+    "startCoords": {
+      "x": -1299,
+      "y": 51,
+      "z": -5194
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Gather_Koi_III",
+    "items": "44 Koi Oil or 44 Koi Meat",
+    "objective": "Obtain 44 Koi Oil or 44 Koi Meat",
+    "profXp": "39500",
+    "xp": "26000"
+  },
+  {
+    "name": "Gather Gylia Fish I",
+    "title": "Gather Gylia Fish I",
+    "kind": "gather",
+    "profession": "fishing",
+    "level": 71,
+    "location": "Lake Gylia",
+    "region": "Gavel",
+    "startCoords": {
+      "x": -131,
+      "y": 31,
+      "z": -5115
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Gather_Gylia_Fish_I",
+    "items": "32 Gylia Fish Oil or 32 Gylia Fish Meat",
+    "objective": "Obtain 32 Gylia Fish Oil or 32 Gylia Fish Meat",
+    "profXp": "47000",
+    "xp": "30000"
+  },
+  {
+    "name": "Gather Gylia Fish II",
+    "title": "Gather Gylia Fish II",
+    "kind": "gather",
+    "profession": "fishing",
+    "level": 73,
+    "location": "Lake Gylia",
+    "region": "Gavel",
+    "startCoords": {
+      "x": -244,
+      "y": 28,
+      "z": -5300
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Gather_Gylia_Fish_II",
+    "items": "40 Gylia Fish Oil or 40 Gylia Fish Meat",
+    "objective": "Obtain 40 Gylia Fish Oil or 40 Gylia Fish Meat",
+    "profXp": "58000",
+    "xp": "48000"
+  },
+  {
+    "name": "Gather Gylia Fish III",
+    "title": "Gather Gylia Fish III",
+    "kind": "gather",
+    "profession": "fishing",
+    "level": 78,
+    "location": "Lake Gylia",
+    "region": "Gavel",
+    "startCoords": {
+      "x": 10,
+      "y": 26,
+      "z": -5251
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Gather_Gylia_Fish_III",
+    "items": "48 Gylia Fish Oil or 48 Gylia Fish Meat",
+    "objective": "Obtain 48 Gylia Fish Oil or 48 Gylia Fish Meat",
+    "profXp": "97000",
+    "xp": "77000"
+  },
+  {
+    "name": "Gather Bass I",
+    "title": "Gather Bass I",
+    "kind": "gather",
+    "profession": "fishing",
+    "level": 81,
+    "location": "Canyon of the Lost",
+    "region": "Gavel",
+    "startCoords": {
+      "x": 105,
+      "y": 45,
+      "z": -4987
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Gather_Bass_I",
+    "items": "34 Bass Oil or 34 Bass Meat",
+    "objective": "Obtain 34 Bass Oil or 34 Bass Meat",
+    "profXp": "125000",
+    "xp": "99000"
+  },
+  {
+    "name": "Gather Bass II",
+    "title": "Gather Bass II",
+    "kind": "gather",
+    "profession": "fishing",
+    "level": 83,
+    "location": "Corkus",
+    "region": "Corkus",
+    "startCoords": {
+      "x": -1729,
+      "y": 37,
+      "z": -2067
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Gather_Bass_II",
+    "items": "44 Bass Oil or 44 Bass Meat",
+    "objective": "Obtain 44 Bass Oil or 44 Bass Meat",
+    "profXp": "155000",
+    "xp": "130000"
+  },
+  {
+    "name": "Gather Bass III",
+    "title": "Gather Bass III",
+    "kind": "gather",
+    "profession": "fishing",
+    "level": 86,
+    "location": "Relos",
+    "region": "Corkus",
+    "startCoords": {
+      "x": -1829,
+      "y": 37,
+      "z": -2223
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Gather_Bass_III",
+    "items": "52 Bass Oil or 52 Bass Meat",
+    "objective": "Obtain 52 Bass Oil or 52 Bass Meat",
+    "profXp": "215000",
+    "xp": "157000"
+  },
+  {
+    "name": "Gather Bass IV",
+    "title": "Gather Bass IV",
+    "kind": "gather",
+    "profession": "fishing",
+    "level": 88,
+    "location": "Corkus",
+    "region": "Corkus",
+    "startCoords": {
+      "x": -1330,
+      "y": 34,
+      "z": -2732
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Gather_Bass_IV",
+    "items": "62 Bass Oil or 62 Bass Meat",
+    "objective": "Obtain 62 Bass Oil or 62 Bass Meat",
+    "profXp": "265000",
+    "xp": "207000"
+  },
+  {
+    "name": "Gather Molten Eel I",
+    "title": "Gather Molten Eel I",
+    "kind": "gather",
+    "profession": "fishing",
+    "level": 91,
+    "location": "Molten Heights",
+    "region": "Gavel",
+    "startCoords": {
+      "x": 1460,
+      "y": 29,
+      "z": -5558
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Gather_Molten_Eel_I",
+    "items": "36 Molten Eel Oil or 36 Molten Eel Meat",
+    "objective": "Obtain 36 Molten Eel Oil or 36 Molten Eel Meat",
+    "profXp": "320000",
+    "xp": "271000"
+  },
+  {
+    "name": "Gather Molten Eel II",
+    "title": "Gather Molten Eel II",
+    "kind": "gather",
+    "profession": "fishing",
+    "level": 93,
+    "location": "Upper Molten Heights",
+    "region": "Gavel",
+    "startCoords": {
+      "x": 1414,
+      "y": 158,
+      "z": -5601
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Gather_Molten_Eel_II",
+    "items": "48 Molten Eel Oil or 48 Molten Eel Meat",
+    "objective": "Obtain 48 Molten Eel Oil or 48 Molten Eel Meat",
+    "profXp": "395000",
+    "xp": "328000"
+  },
+  {
+    "name": "Gather Abyssal Matter",
+    "title": "Gather Abyssal Matter",
+    "kind": "gather",
+    "profession": "fishing",
+    "level": 95,
+    "location": "Jofash Docks",
+    "region": "Gavel",
+    "startCoords": {
+      "x": 1370,
+      "y": 34,
+      "z": -4063
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Gather_Abyssal_Matter",
+    "items": "16 Sunken Scales",
+    "objective": "Obtain 16 Sunken Scales",
+    "profXp": "450000",
+    "xp": "300000"
+  },
+  {
+    "name": "Gather Molten Eel III",
+    "title": "Gather Molten Eel III",
+    "kind": "gather",
+    "profession": "fishing",
+    "level": 96,
+    "location": "Upper Molten Heights",
+    "region": "Gavel",
+    "startCoords": {
+      "x": 1199,
+      "y": 152,
+      "z": -5239
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Gather_Molten_Eel_III",
+    "items": "52 Molten Eel Oil or 52 Molten Eel Meat",
+    "objective": "Obtain 52 Molten Eel Oil or 52 Molten Eel Meat",
+    "profXp": "550000",
+    "xp": "427000"
+  },
+  {
+    "name": "Gather Molten Eel IV",
+    "title": "Gather Molten Eel IV",
+    "kind": "gather",
+    "profession": "fishing",
+    "level": 98,
+    "location": "Upper Molten Heights",
+    "region": "Gavel",
+    "startCoords": {
+      "x": 1407,
+      "y": 139,
+      "z": -5076
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Gather_Molten_Eel_IV",
+    "items": "62 Molten Eel Oil or 62 Molten Eel Meat",
+    "objective": "Obtain 62 Molten Eel Oil or 62 Molten Eel Meat",
+    "profXp": "740000",
+    "xp": "515000"
+  },
+  {
+    "name": "Gather Starfish I",
+    "title": "Gather Starfish I",
+    "kind": "gather",
+    "profession": "fishing",
+    "level": 101,
+    "location": "Sky Islands",
+    "region": "Gavel",
+    "startCoords": {
+      "x": 665,
+      "y": 91,
+      "z": -4585
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Gather_Starfish_I",
+    "items": "42 Starfish Oil or 42 Starfish Meat",
+    "objective": "Obtain 42 Starfish Oil or 42 Starfish Meat",
+    "profXp": "1020000",
+    "xp": "590000"
+  },
+  {
+    "name": "Gather Starfish II",
+    "title": "Gather Starfish II",
+    "kind": "gather",
+    "profession": "fishing",
+    "level": 103,
+    "location": "Sky Islands",
+    "region": "Gavel",
+    "startCoords": {
+      "x": 1176,
+      "y": 37,
+      "z": -4949
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Gather_Starfish_II",
+    "items": "56 Starfish Oil or 56 Starfish Meat",
+    "objective": "Obtain 56 Starfish Oil or 56 Starfish Meat",
+    "profXp": "1250000",
+    "xp": "640000"
+  },
+  {
+    "name": "Gather Starfish III",
+    "title": "Gather Starfish III",
+    "kind": "gather",
+    "profession": "fishing",
+    "level": 104,
+    "location": "Sky Islands",
+    "region": "Gavel",
+    "startCoords": {
+      "x": 1417,
+      "y": 124,
+      "z": -4557
+    },
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/Gather_Starfish_III",
+    "items": "70 Starfish Oil or 70 Starfish Meat",
+    "objective": "Obtain 70 Starfish Oil or 70 Starfish Meat",
+    "profXp": "1650000",
+    "xp": "750000"
+  },
+  {
+    "name": "A Sticky Situation",
+    "title": "A Sticky Situation",
+    "kind": "misc",
+    "profession": "combat",
+    "level": 118,
+    "location": "Aelumia Citadel",
+    "region": "Fruma",
+    "wikiUrl": "https://wynncraft.wiki.gg/wiki/A_Sticky_Situation",
+    "rewards": [
+      "8,625,000 XP",
+      "1,024 Emeralds"
+    ],
+    "xp": "8625000",
+    "emeralds": "1024"
+  }
+]

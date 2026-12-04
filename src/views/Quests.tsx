@@ -2,7 +2,7 @@ import { asset } from '../asset';
 import { useMemo, useState } from 'react';
 import { useData, useQuestDone } from '../data';
 import { back, go, myLevel, setState, useOpen, useStore } from '../store';
-import type { Character, Quest, Stage, Sync } from '../types';
+import type { Character, MiniQuest, Quest, Stage, Sync } from '../types';
 import { slug, unslug, cap } from '../util';
 import Compass from '../components/Compass';
 import Icon from '../components/Icon';
@@ -22,10 +22,16 @@ const keyForLevel = (l: number) => `r${STARTS[Math.min(10, Math.max(0, Math.floo
 const openSync = () => window.dispatchEvent(new Event('wc-open-sync'));
 
 export default function Quests({ parts }: { parts: string[] }) {
-  const { quests, byTitle } = useData(); const done = useQuestDone();
+  const { quests, miniquests, journal, byTitle } = useData(); const done = useQuestDone();
   const sync = useStore(s => s.sync); const skip = useStore(s => s.skipLink); const level = useStore(myLevel);
   const char = useStore(s => s.sync?.characters.find(c => c.id === s.sync?.activeId) || s.sync?.characters[0]);
   const doneCount = quests.filter(done).length;
+  const miniDone = miniquests.filter(done).length;
+
+  if (parts[0] === 'minis') {
+    if (!sync && !skip) return <div className="page hub-page"><LinkCard /></div>;
+    return <MiniQuestsPage parts={parts.slice(1)} />;
+  }
 
   const inList = parts[0] === 'list';
   const title = inList ? parts[2] && unslug(parts[2]) : parts[0] ? unslug(parts[0]) : undefined;
@@ -50,12 +56,13 @@ export default function Quests({ parts }: { parts: string[] }) {
         </div>
         <Tiles cols={2} dcols={3} fill={false}>
           {(() => {
-            const ic = <Ico n="quest" s={28} />; const top = level > 0 ? 3 : 2; const total = top + STARTS.length;
+            const ic = <Ico n="quest" s={28} />; const top = (level > 0 ? 3 : 2) + 1; const total = top + STARTS.length;
             const lastSd = total % 3 === 0 ? 1 : 3 - (total % 3) + 1; const lastSm = STARTS.length % 2 === 0 ? 1 : 2;
             return [
-              level > 0 && <Tile key="lvl" on icon={ic} title="At your level" meta={`${atLevel} to do · up to Lv ${level + 5}`} last={{ sm: 2, sd: 1 }} onClick={() => go('/quests/list/level')} />,
+              level > 0 && <Tile key="lvl" on icon={ic} title="At your level" meta={`${atLevel} to do · ≤${level + 5}`} onClick={() => go('/quests/list/level')} />,
               <Tile key="todo" icon={ic} title="To do" meta={`${todo} quests`} onClick={() => go('/quests/list/todo')} />,
               <Tile key="done" icon={ic} title="Completed" meta={`${doneCount} quests`} onClick={() => go('/quests/list/done')} />,
+              <Tile key="minis" icon={ic} title="Mini-Quests" meta={`${miniDone}/${miniquests.length} done`} progress={miniquests.length ? miniDone / miniquests.length : 0} onClick={() => go('/quests/minis')} />,
               ...STARTS.map((a, i) => { const [lo, hi] = rangeOf(a); const inR = quests.filter(x => x.level >= lo && x.level <= hi); const n = inR.filter(done).length; return (
                 <Tile key={a} icon={ic} title={`Levels ${rangeLabel(a)}`} meta={`${n}/${inR.length} done`} progress={inR.length ? n / inR.length : 0} on={level >= lo && level <= hi}
                   last={i === STARTS.length - 1 ? { sm: lastSm, sd: lastSd } : undefined} onClick={() => go(`/quests/list/r${a}`)} />
@@ -95,15 +102,15 @@ export default function Quests({ parts }: { parts: string[] }) {
 }
 
 function LinkCard() {
-  const { quests } = useData();
+  const { journal } = useData();
   const auth = useAuth(); const me = auth && !auth.expired ? primaryProfile(auth) : undefined;
   const [name, setName] = useState(''); const [busy, setBusy] = useState(false); const [err, setErr] = useState(() => authNotice()); const [found, setFound] = useState<Sync | null>(null); const [pick, setPick] = useState<string | null>(null);
-  const run = async () => { setBusy(true); setErr(''); try { const s = await fetchPlayer(name, quests); setFound({ ...s, own: !!auth && !auth.expired && isOwn(s, auth.profiles) }); } catch (e: any) { setErr(e.message); } finally { setBusy(false); } };
-  const loadMine = async () => { if (!me) return; setBusy(true); setErr(''); try { await syncOwn(me, quests); } catch (e: any) { setErr(e.message); } finally { setBusy(false); } };
+  const run = async () => { setBusy(true); setErr(''); try { const s = await fetchPlayer(name, journal); setFound({ ...s, own: !!auth && !auth.expired && isOwn(s, auth.profiles) }); } catch (e: any) { setErr(e.message); } finally { setBusy(false); } };
+  const loadMine = async () => { if (!me) return; setBusy(true); setErr(''); try { await syncOwn(me, journal); } catch (e: any) { setErr(e.message); } finally { setBusy(false); } };
   const choose = async (c: Character) => {
     if (!found) return; setPick(c.id);
     setState(() => ({ sync: { ...found, activeId: c.id }, skipLink: false }));
-    await applyChar(c, found.uuid || found.username, quests);
+    await applyChar(c, found.uuid || found.username, journal);
   };
   const browse = <>
     <UsernameForm name={name} setName={setName} busy={busy} onSubmit={run} />
@@ -239,4 +246,73 @@ function StageCard({ s, i, on, toggle, last, open: startOpen }: { s: Stage; i: n
 function Rich({ t }: { t: string }) {
   const parts = t.split(/(\[(?!\s*-?\d+\s*,)[^\]]+\])/g);
   return <>{parts.map((p, i) => i % 2 ? <span key={i} className="itemref">{p}</span> : p)}</>;
+}
+
+function MiniQuestsPage({ parts }: { parts: string[] }) {
+  const { miniquests } = useData(); const done = useQuestDone();
+  const groups = { slay: miniquests.filter(m => m.kind !== 'gather'), gather: miniquests.filter(m => m.kind === 'gather') };
+  const kind = parts[0] === 'gather' || parts[0] === 'slay' ? parts[0] : undefined;
+  const title = parts[1] ? unslug(parts[1]) : undefined;
+  const q = title ? miniquests.find(m => m.name === title || m.title === title) : undefined;
+  if (!kind) {
+    const nDone = miniquests.filter(done).length;
+    return (
+      <div className="page hub-page">
+        <PageHeader onBack={() => back('/quests')} icon="quest" title="Mini-Quests" sub={`${nDone}/${miniquests.length} done · gather and slay posts`} />
+        <Tiles cols={2} dcols={2}>
+          {(['slay', 'gather'] as const).map(k => { const list = groups[k]; const n = list.filter(done).length; return (
+            <Tile key={k} icon={<Ico n="quest" s={28} />} title={k === 'slay' ? 'Slay' : 'Gather'} meta={`${n}/${list.length} done`} progress={list.length ? n / list.length : 0} onClick={() => go(`/quests/minis/${k}`)} />
+          ); })}
+        </Tiles>
+      </div>
+    );
+  }
+  const list = [...groups[kind]].sort((a, b) => a.level - b.level || a.name.localeCompare(b.name));
+  const parent = `/quests/minis/${kind}`; const nDone = list.filter(done).length;
+  const listTitle = kind === 'slay' ? 'Slay' : 'Gather';
+  const toggle = (x: MiniQuest, e: React.MouseEvent) => {
+    e.stopPropagation(); const on = done(x); if (!on) celebrate(e.currentTarget);
+    setState(s => ({ quests: { ...s.quests, [x.title]: on ? 'undone' : 'done' } }));
+  };
+  const listPane = (
+    <>
+      <PageHeader onBack={() => back('/quests/minis')} icon="quest" title={listTitle} sub={`${nDone}/${list.length} done`} />
+      <div className="list-scroll">
+        {list.map(x => { const d = done(x); const prof = x.kind === 'gather' ? cap(x.profession || 'Gather') : 'Slay'; return (
+          <ListRow key={x.title} lead={x.level} title={x.name} meta={[prof, x.location, x.region].filter(Boolean).join(' · ')} on={q?.title === x.title} done={d} onClick={() => go(`${parent}/${slug(x.title)}`)}
+            trail={<button className="check" data-on={d} onClick={e => toggle(x, e)} aria-label={d ? 'Completed' : 'Mark complete'}><Icon n="check" s={14} /></button>} />); })}
+      </div>
+    </>
+  );
+  return <div className="page"><Browse list={listPane} hasDetail={!!q} detail={q && <MiniDetail q={q} onBack={() => back(parent)} backLabel={listTitle} />} /></div>;
+}
+function MiniDetail({ q, onBack, backLabel }: { q: MiniQuest; onBack: () => void; backLabel: string }) {
+  const done = useQuestDone(); const isDone = done(q);
+  const kindLabel = q.kind === 'gather' ? `Gather · ${cap(q.profession || '')}` : q.kind === 'misc' ? 'Mini-Quest' : 'Slay';
+  const mark = (e: React.MouseEvent) => { if (!isDone) celebrate(e.currentTarget); setState(s => ({ quests: { ...s.quests, [q.title]: isDone ? 'undone' : 'done' } })); };
+  return (
+    <article className="flex-1 flex flex-col min-h-0 detail-in">
+      <Detail onBack={onBack} label={backLabel} right={<span className="t-row !text-[var(--gold)] pr-2">Lv. {q.level}</span>}>
+        <div>
+          <div className="flex items-center gap-2 t-label"><Ico n="quest" s={16} />{kindLabel}{q.region ? ` · ${q.region}` : ''}</div>
+          <h2 className="dh-title mt-2">{q.name}</h2>
+          {q.objective && <p className="text-[var(--ink2)] mt-2 max-w-3xl leading-relaxed text-sm">{q.objective}</p>}
+          <div className="flex flex-wrap items-center gap-2 mt-4">
+            <span className="chip"><b className="text-[var(--gold)]">{q.kind === 'gather' ? `${cap(q.profession || '')} Lv. ${q.level}` : `Lv. ${q.level}`}</b></span>
+            {q.xp && <span className="chip" style={{ color: 'var(--xp)' }}>{Number(q.xp).toLocaleString()} XP</span>}
+            {q.profXp && <span className="chip">{Number(q.profXp).toLocaleString()} {cap(q.profession || '')} XP</span>}
+            {q.emeralds && <span className="flex items-center gap-1.5 font-semibold"><EmeraldIcon s={16} />{q.emeralds}</span>}
+            <button className={`btn ${isDone ? '' : 'btn-gold'}`} onClick={mark}><Icon n="check" s={16} />{isDone ? 'Completed' : 'Complete'}</button>
+            {q.startCoords && <Compass c={q.startCoords} label="Start" />}
+            <a className="btn btn-ghost text-[var(--ink2)]" href={q.wikiUrl} target="_blank" rel="noreferrer"><Icon n="ext" s={15} />Wiki</a>
+          </div>
+        </div>
+        <div>
+          <div className="t-label mb-1">Start</div>
+          <div className="font-semibold">{q.location}</div>
+        </div>
+        {q.rewards && q.rewards.length > 0 && <div><div className="t-label mb-1">Rewards</div><div className="text-sm text-[var(--ink2)]">{q.rewards.join(' · ')}</div></div>}
+      </Detail>
+    </article>
+  );
 }

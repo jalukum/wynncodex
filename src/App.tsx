@@ -59,10 +59,10 @@ function ViewStage() {
 /** Finishes "Sign in with Wynncraft" on return (?code&state), then syncs the user's own profile.
  * On normal loads it re-checks the token (keeps it from idling out, and detects revocation). */
 function useSignIn() {
-  const { quests } = useData();
+  const { journal } = useData();
   const ran = useRef(false);
   useEffect(() => {
-    if (ran.current || !quests.length) return; ran.current = true;
+    if (ran.current || !journal.length) return; ran.current = true;
     const openSheet = () => dispatchEvent(new Event('wc-open-sync'));
     (async () => {
       const res = await handleCallback();
@@ -70,7 +70,7 @@ function useSignIn() {
       if (res?.ok) {
         const p = primaryProfile(res.auth);
         if (!p) { setAuthNotice('That Wynncraft account has no linked Minecraft player yet.'); openSheet(); return; }
-        try { await syncOwn(p, quests); } catch (e: any) { setAuthNotice(e.message); }
+        try { await syncOwn(p, journal); } catch (e: any) { setAuthNotice(e.message); }
         openSheet(); // let them confirm or switch character
         return;
       }
@@ -81,7 +81,7 @@ function useSignIn() {
         if (fresh && !fresh.expired && s && !s.own && isOwn(s, fresh.profiles)) setState(st => ({ sync: st.sync && { ...st.sync, own: true } }));
       }
     })();
-  }, [quests.length]);
+  }, [journal.length]);
 }
 function Shell() {
   const { section } = useRoute();
