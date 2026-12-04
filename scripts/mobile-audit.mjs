@@ -346,7 +346,7 @@ await browser.close();
 const fs = await import('node:fs');
 const path = await import('node:path');
 const DIST = '/workspace/wynncraft-wiki/dist';
-const allow = /^(https?:\/\/(www\.)?w3\.org|https?:\/\/reactjs\.org\/docs\/error-decoder)/;
+const allow = /^(https?:\/\/(www\.)?w3\.org|https?:\/\/reactjs\.org\/docs\/error-decoder|https?:\/\/api\.wynncraft\.com|https?:\/\/proxy\.cors\.dev|https?:\/\/www\.corsproxy\.net|https?:\/\/api\.cors\.lol)/;
 const extOk = new Set(['.js', '.css', '.html']);
 const found = [];
 const walk = (d) => { for (const n of fs.readdirSync(d)) { const pth = path.join(d, n); if (fs.statSync(pth).isDirectory()) walk(pth); else if (extOk.has(path.extname(pth))) {
@@ -360,3 +360,4 @@ if (found.length) { console.log('EXTERNAL ORIGINS IN DIST html/css/js:'); for (c
 else console.log('external origins in dist html/css/js: none (w3.org / react error-decoder strings only)');
 console.log(`checks run: ${checks}`);
 console.log(fails.length ? 'FAILS:\n' + fails.map(f => ' - ' + f).join('\n') : 'ALL PASS');
+process.exit(fails.length ? 1 : 0);

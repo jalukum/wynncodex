@@ -5,7 +5,7 @@ import path from 'node:path';
 import zlib from 'node:zlib';
 const PORT = +process.env.PORT || 8795;
 const DIST = path.join(path.dirname(new URL(import.meta.url).pathname), 'dist');
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.woff2': 'font/woff2', '.woff': 'font/woff' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.webmanifest': 'application/manifest+json', '.woff2': 'font/woff2', '.woff': 'font/woff' };
 const cache = new Map();
 http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x');

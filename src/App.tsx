@@ -1,9 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { DataProvider } from './data';
 import { useRoute, useStore } from './store';
 import Header, { BottomTabs } from './components/Header';
 import Search from './components/Search';
-import Toast from './components/Toast';
 import { Burst } from './components/Disclose';
 import { useViewportLock } from './viewport';
 import Quests from './views/Quests';
@@ -16,24 +15,56 @@ export default function App() {
   useEffect(() => { document.documentElement.dataset.theme = theme; }, [theme]);
   return <DataProvider><Shell /></DataProvider>;
 }
-function Shell() {
+function renderView(section: string, parts: string[]) {
+  if (section === 'quests') return <Quests parts={parts} />;
+  if (section === 'items') return <Items parts={parts} />;
+  if (section === 'dungeons') return <Dungeons parts={parts} />;
+  if (section === 'discoveries') return <Discoveries parts={parts} />;
+  if (section === 'leveling') return <Leveling parts={parts} />;
+  return <Quests parts={parts} />;
+}
+function ViewStage() {
   const { section, parts } = useRoute();
+  const [curr, setCurr] = useState(section);
+  const [leave, setLeave] = useState<string | null>(null);
+  const currRef = useRef(section);
+  const snap = useRef<Record<string, string[]>>({ [section]: parts });
+  snap.current[section] = parts;
+  useEffect(() => {
+    if (section === currRef.current) return;
+    const from = currRef.current;
+    currRef.current = section;
+    setLeave(from);
+    setCurr(section);
+    const t = window.setTimeout(() => setLeave(null), 220);
+    return () => clearTimeout(t);
+  }, [section]);
+  return (
+    <>
+      {leave && leave !== curr && (
+        <div className="view-layer is-leave is-tab" aria-hidden>{renderView(leave, snap.current[leave] || [])}</div>
+      )}
+      <div className={`view-layer${leave ? ' is-enter is-tab' : ''}`} key={curr}>
+        {renderView(curr, parts)}
+      </div>
+    </>
+  );
+}
+function Shell() {
+  const { section } = useRoute();
   const [search, setSearch] = useState(false);
   useViewportLock();
   useEffect(() => { const f = (e: KeyboardEvent) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); setSearch(s => !s); } }; addEventListener('keydown', f); return () => removeEventListener('keydown', f); }, []);
   return (
     <div className="app-shell">
       <Header section={section} onSearch={() => setSearch(true)} compact={false} />
-      <main className="page-enter" key={section}>
-        {section === 'quests' && <Quests parts={parts} />}
-        {section === 'items' && <Items parts={parts} />}
-        {section === 'dungeons' && <Dungeons parts={parts} />}
-        {section === 'discoveries' && <Discoveries parts={parts} />}
-        {section === 'leveling' && <Leveling parts={parts} />}
+      <main>
+        <div className="view-stage">
+          <ViewStage />
+        </div>
       </main>
       <BottomTabs section={section} />
       {search && <Search onClose={() => setSearch(false)} />}
-      <Toast />
       <Burst />
     </div>
   );

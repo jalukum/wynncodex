@@ -1,4 +1,5 @@
 import { Children, cloneElement, isValidElement, type CSSProperties, type ReactElement, type ReactNode } from 'react';
+import { useNavKind } from '../store';
 import Icon from './Icon';
 import Ico, { type IcoName } from './Ico';
 
@@ -64,10 +65,12 @@ export function ListRow({ lead, title, meta, trail, on, done, titleColor, onClic
 
 /** List + detail layout: one pane at a time on phones, side by side on desktop. */
 export function Browse({ list, detail, hasDetail, single }: { list: ReactNode; detail?: ReactNode; hasDetail: boolean; single?: boolean }) {
+  const kind = useNavKind();
+  const sub = kind === 'back' ? 'sub-back' : 'sub-fwd';
   return (
     <div className={`browse ${single ? 'browse-single' : ''}`}>
-      <section className="pane pane-list" data-hide-m={hasDetail}>{list}</section>
-      {!single && <section className="pane pane-detail" data-hide-m={!hasDetail}>{detail ?? <EmptyDetail />}</section>}
+      <section className={`pane pane-list ${!hasDetail ? sub : ''}`} data-hide-m={hasDetail}>{list}</section>
+      {!single && <section className={`pane pane-detail ${hasDetail ? sub : ''}`} data-hide-m={!hasDetail}>{detail ?? <EmptyDetail />}</section>}
     </div>
   );
 }

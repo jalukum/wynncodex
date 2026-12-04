@@ -1,5 +1,5 @@
 import { asset } from '../asset';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from 'react';
 import { activeChar, go, setState, useStore } from '../store';
 import { useData, useQuestDone } from '../data';
 import { cap } from '../util';
@@ -16,10 +16,37 @@ export const TABS: { id: string; label: string; short: string; icon: IcoName }[]
   { id: 'discoveries', label: 'Discoveries', short: 'Secrets', icon: 'discovery' },
   { id: 'leveling', label: 'Leveling', short: 'Leveling', icon: 'leveling' },
 ];
+
+function useTabIndicator(section: string) {
+  const ref = useRef<HTMLElement>(null);
+  const [box, setBox] = useState({ x: 0, y: 0, w: 0, h: 0, ready: false });
+  useLayoutEffect(() => {
+    const measure = () => {
+      const nav = ref.current;
+      const on = nav?.querySelector<HTMLElement>('[data-on="true"]');
+      if (!nav || !on) return;
+      const nr = nav.getBoundingClientRect();
+      const r = on.getBoundingClientRect();
+      setBox({ x: r.left - nr.left, y: r.top - nr.top, w: r.width, h: r.height, ready: true });
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    if (ref.current) ro.observe(ref.current);
+    addEventListener('resize', measure);
+    return () => { ro.disconnect(); removeEventListener('resize', measure); };
+  }, [section]);
+  const style: CSSProperties = { ['--tx' as string]: `${box.x}px`, ['--ty' as string]: `${box.y}px`, ['--tw' as string]: `${box.w}px`, ['--th' as string]: `${box.h}px` };
+  return { ref, style, ready: box.ready };
+}
+
 export default function Header({ section, onSearch, compact }: { section: string; onSearch: () => void; compact: boolean }) {
   const theme = useStore(s => s.theme); const char = useStore(activeChar); const sync = useStore(s => s.sync);
   const profRef = useRef<HTMLButtonElement>(null); const [anchor, setAnchor] = useState<{ top: number; right: number } | null>(null);
   const [menu, setMenu] = useState(false); const [pop, setPop] = useState<'' | 'em' | 'set'>(''); const [syncOpen, setSyncOpen] = useState(false);
+  const [check, setCheck] = useState(0);
+  const desk = useTabIndicator(section);
+  useEffect(() => { const f = () => setCheck(Date.now()); addEventListener('wc-check', f); return () => removeEventListener('wc-check', f); }, []);
+  useEffect(() => { if (!check) return; const t = setTimeout(() => setCheck(0), 1000); return () => clearTimeout(t); }, [check]);
   const { quests } = useData(); const done = useQuestDone(); const n = quests.filter(done).length;
   const img = useRef<HTMLDivElement>(null);
   const openSync = () => { const rc = profRef.current?.getBoundingClientRect(); setAnchor(rc ? { top: Math.round(rc.bottom + 6), right: Math.max(8, Math.round(innerWidth - rc.right)) } : null); setSyncOpen(true); };
@@ -57,12 +84,14 @@ export default function Header({ section, onSearch, compact }: { section: string
       <nav className="navbar">
         <div className="max-w-[1440px] mx-auto px-4 lg:px-10 flex items-center gap-2 lg:gap-7 h-12 lg:h-14">
           <a href="#/quests" className="lg:hidden flex items-center gap-2 mr-auto min-w-0"><img src={asset('assets/logo.png')} className="h-8" alt="Wynncraft" /></a>
-          <div className="hidden lg:flex items-center gap-7 mr-auto h-full">
+          <div className="hidden lg:flex items-center gap-7 mr-auto h-full tab-row" ref={desk.ref as RefObject<HTMLDivElement>}>
+            <i className="tab-ind tab-ind-line" data-ready={desk.ready || undefined} style={desk.style} aria-hidden />
             {TABS.map(t => <a key={t.id} href={`#/${t.id}`} className="tab h-full" data-on={section === t.id}><Ico n={t.icon} s={24} />{t.label}</a>)}
           </div>
           <button onClick={onSearch} className="btn !py-2 !px-2.5 lg:!px-3 text-[var(--ink2)]" aria-label="Search"><Icon n="search" s={16} /><span className="hidden xl:inline font-medium">Search</span><kbd className="hidden lg:inline">Ctrl K</kbd></button>
-          <button ref={profRef} className="btn !py-1.5 !pl-1.5 !pr-3" onClick={openSync}>
+          <button ref={profRef} className="btn prof-btn !py-1.5 !pl-1.5 !pr-3" onClick={openSync}>
             {char ? <><img src={classImg(char.type)} className="w-6 h-6 object-cover object-top bg-[var(--bg2)] pixel" alt="" /><span className="max-w-[64px] min-[400px]:max-w-[90px] truncate">{sync?.username}</span><span className="text-[var(--gold)] font-semibold text-sm leading-none tabular-nums">{char.level}</span></> : <><span className="w-6 h-6 grid place-items-center bg-[var(--emeraldbg)] text-[var(--emerald)] border border-[var(--edge)]"><Icon n="user" s={14} /></span><span className="hidden sm:inline">Sync</span></>}
+            {check ? <span key={check} className="prof-check" aria-hidden><Icon n="check" s={11} /></span> : null}
           </button>
           <div className="relative">
             <button className="btn !p-2" aria-label="More" aria-expanded={menu} onClick={() => { setMenu(m => !m); setPop(''); }}><Icon n="dots" s={17} /></button>
@@ -85,6 +114,12 @@ export default function Header({ section, onSearch, compact }: { section: string
 }
 const Stat = ({ v, l }: { v: string; l: string }) => <div className="text-right"><div className="font-semibold text-[1.5rem] text-[#f3d688] leading-none tabular-nums">{v}</div><div className="text-[11px] uppercase tracking-[.16em] mt-1 opacity-80">{l}</div></div>;
 export function BottomTabs({ section }: { section: string }) {
-  return <nav className="bottom-tabs lg:hidden">{TABS.map(t => <a key={t.id} href={`#/${t.id}`} data-on={section === t.id}><Ico n={t.icon} s={26} />{t.short}</a>)}</nav>;
+  const tabs = useTabIndicator(section);
+  return (
+    <nav className="bottom-tabs lg:hidden" ref={tabs.ref as RefObject<HTMLElement>}>
+      <i className="tab-ind tab-ind-pill" data-ready={tabs.ready || undefined} style={tabs.style} aria-hidden />
+      {TABS.map(t => <a key={t.id} href={`#/${t.id}`} data-on={section === t.id}><Ico n={t.icon} s={26} />{t.short}</a>)}
+    </nav>
+  );
 }
 export const goQuest = (title: string) => go(`/quests/${encodeURIComponent(title.replace(/ /g, '_'))}`);

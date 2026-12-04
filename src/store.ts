@@ -44,11 +44,26 @@ export const go = (h: string) => { location.hash = h; };
 // In-app back stack: sub-pages go "up" via history when we came from the parent, else jump to the parent route.
 const cur = () => location.hash.slice(1) || '/quests';
 const stack: string[] = [cur()];
+export type NavKind = 'tab' | 'forward' | 'back';
+let navKind: NavKind = 'tab';
 addEventListener('hashchange', () => {
+  const prev = stack[stack.length - 1] || cur();
   const h = cur();
-  if (stack.length > 1 && stack[stack.length - 2] === h) stack.pop();
-  else if (stack[stack.length - 1] !== h) stack.push(h);
+  const prevSec = prev.split('/')[1] || 'quests';
+  const newSec = h.split('/')[1] || 'quests';
+  if (stack.length > 1 && stack[stack.length - 2] === h) {
+    stack.pop();
+    navKind = prevSec !== newSec ? 'tab' : 'back';
+  } else {
+    if (stack[stack.length - 1] !== h) stack.push(h);
+    navKind = prevSec !== newSec ? 'tab' : 'forward';
+  }
 });
+export const getNavKind = () => navKind;
+export function useNavKind(): NavKind {
+  useHash();
+  return navKind;
+}
 export function back(parent: string) {
   const prev = stack[stack.length - 2];
   if (prev && prev.split('/')[1] === parent.split('/')[1]) history.back(); else go(parent);

@@ -70,7 +70,8 @@ export function idLabel(k: string) {
   s = s.replace(/(\d)(st|nd|rd|th)/, ' $1$2').replace(/([a-z])([A-Z])/g, '$1 $2').replace(/Defence/, 'Defence');
   return { label: cap(s.trim()).replace(/ Spell Cost/, ' Spell Cost'), pct: !raw && !/^(poison|healthRegenRaw|lifeSteal|manaSteal|manaRegen|attackTick|sprint)$/.test(k) && !k.startsWith('base') };
 }
-export const toast = (msg: string) => window.dispatchEvent(new CustomEvent('wc-toast', { detail: msg }));
+export const flashCheck = () => window.dispatchEvent(new Event('wc-check'));
+export const toast = (_msg?: string) => flashCheck();
 export async function copy(text: string) {
   try { await navigator.clipboard.writeText(text); } catch { const t = document.createElement('textarea'); t.value = text; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); }
   toast(`Copied ${text}`);

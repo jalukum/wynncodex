@@ -276,12 +276,24 @@ textarea.input { min-height: 96px; }
 .tab:hover { color: var(--ink); }
 .tab[data-on='true'] { color: var(--gold); }
 .tab[data-on='true'] img { opacity: 1; }
-.tab[data-on='true']::after {
-  content: '';
-  position: absolute; left: 0; right: 0; bottom: -1px;
-  height: 2px;
-  background: var(--gold);
+.tab-row { position: relative; }
+.tab-ind {
+  position: absolute;
+  left: 0; top: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0;
 }
+.tab-ind[data-ready] { opacity: 1; }
+.tab-ind-line {
+  top: auto; bottom: -1px; height: 2px;
+  width: var(--tw, 0px);
+  transform: translateX(var(--tx, 0px));
+  background: var(--gold);
+  border-radius: 1px;
+  transition: transform .2s ease, width .2s ease, opacity .2s ease;
+}
+.tab img, .bottom-tabs a img { transition: transform .2s ease, opacity .2s ease; }
 
 .qrow {
   display: flex; align-items: center; gap: .85rem;
@@ -354,9 +366,19 @@ textarea.input { min-height: 96px; }
   color: var(--ink3);
   border-radius: var(--r-ctrl);
 }
+.bottom-tabs { overflow-x: hidden; }
+.bottom-tabs a { position: relative; z-index: 1; }
 .bottom-tabs a img { opacity: .62; }
-.bottom-tabs a[data-on='true'] { color: var(--gold); background: var(--goldfaint); }
+.bottom-tabs a[data-on='true'] { color: var(--gold); background: transparent; }
 .bottom-tabs a[data-on='true'] img { opacity: 1; }
+.tab-ind-pill {
+  width: var(--tw, 0px);
+  height: var(--th, 0px);
+  transform: translate(var(--tx, 0px), var(--ty, 0px));
+  background: var(--goldfaint);
+  border-radius: var(--r-ctrl);
+  transition: transform .2s ease, width .2s ease, height .2s ease, opacity .2s ease;
+}
 
 /* Thin XP bar — smooth fill */
 .progress {
@@ -541,6 +563,45 @@ img[src*="/assets/ico-"] { image-rendering: pixelated; image-rendering: crisp-ed
 .page-enter { animation: page-in .18s ease-out; }
 @keyframes page-in { from { opacity: 0; } to { opacity: 1; } }
 .detail-in { animation: page-in .18s ease-out; }
+
+/* Page/tab transitions live on .view-layer, never on .app-shell (tab bar ancestor). */
+.view-stage { position: relative; flex: 1 1 0; min-height: 0; overflow: hidden; display: flex; flex-direction: column; }
+.view-layer { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; overflow: hidden; width: 100%; }
+.view-layer.is-leave { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.view-layer.is-enter { position: relative; z-index: 1; }
+.view-layer.is-enter.is-tab { animation: tab-in .2s ease-out both; }
+.view-layer.is-leave.is-tab { animation: tab-out .2s ease-out both; }
+@keyframes tab-in { from { opacity: .35; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes tab-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-6px); } }
+@media (max-width: 1023px) {
+  .pane.sub-fwd { animation: sub-fwd .2s ease-out both; }
+  .pane.sub-back { animation: sub-back .2s ease-out both; }
+}
+@keyframes sub-fwd { from { opacity: .4; transform: translateX(16px); } to { opacity: 1; transform: none; } }
+@keyframes sub-back { from { opacity: .4; transform: translateX(-16px); } to { opacity: 1; transform: none; } }
+
+.prof-btn { position: relative; }
+.prof-check {
+  position: absolute;
+  left: 2px; top: 2px;
+  width: 18px; height: 18px;
+  display: grid; place-items: center;
+  background: var(--emerald2);
+  color: #062414;
+  border: 1px solid color-mix(in srgb, var(--emerald) 45%, var(--emerald2));
+  border-radius: 3px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28), 0 1px 0 rgba(0, 0, 0, .35);
+  pointer-events: none;
+  z-index: 2;
+  animation: prof-check 1s ease-out forwards;
+}
+@keyframes prof-check {
+  0% { opacity: 0; transform: scale(.45); }
+  16% { opacity: 1; transform: scale(1.18); }
+  30% { transform: scale(1); }
+  70% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(.88); }
+}
 .pop-in { animation: pop-in .16s ease-out; }
 @keyframes pop-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
 .list-in > * { animation: row-in .2s ease-out both; }
@@ -579,10 +640,15 @@ img[src*="/assets/ico-"] { image-rendering: pixelated; image-rendering: crisp-ed
 .row-compact:hover { background: var(--goldfaint); }
 .row-compact[data-on='true'] { background: var(--goldfaint); }
 
+@media (prefers-reduced-motion: no-preference) {
+  .tab[data-on='true'] img, .bottom-tabs a[data-on='true'] img { transform: translateY(-1px) scale(1.08); }
+}
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
-  .hero-img { transform: none !important; }
+  .hero-img, .tab img, .bottom-tabs a img, .view-layer, .pane { transform: none !important; }
   .fold { transition: none; }
+  .prof-check { opacity: 1; animation: prof-check-reduce .9s linear forwards; }
+  @keyframes prof-check-reduce { 0%, 70% { opacity: 1; } 100% { opacity: 0; } }
 }
 @media (max-width: 1023px) {
   .acc-head { padding: .5rem .7rem; }
