@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 let locks = 0;
 function useScrollLock() {
@@ -13,15 +13,18 @@ export default function Sheet({ onClose, children, variant = 'center', width = 4
   onClose: () => void; children: ReactNode; variant?: 'center' | 'top' | 'drawer' | 'anchor'; width?: number; label: string; anchor?: { top: number; right: number } | null; flush?: boolean; fit?: boolean;
 }) {
   useScrollLock();
+  const ready = useRef(false);
+  useEffect(() => { ready.current = false; const t = window.setTimeout(() => { ready.current = true; }, 400); return () => clearTimeout(t); }, []);
   useEffect(() => {
-    const f = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    const f = (e: KeyboardEvent) => { if (e.key === 'Escape' && ready.current) onClose(); };
     addEventListener('keydown', f);
     return () => removeEventListener('keydown', f);
   }, [onClose]);
+  const onBackdrop = () => { if (ready.current) onClose(); };
   const style: any = { ['--sheet-w']: `${width}px` };
   if (variant === 'anchor') { style['--ay'] = `${anchor?.top ?? 64}px`; style['--ax'] = `${anchor?.right ?? 16}px`; }
   return createPortal(
-    <div className={`overlay sheet-wrap sheet-${variant}`} onClick={onClose}>
+    <div className={`overlay sheet-wrap sheet-${variant}`} onClick={onBackdrop}>
       <div className={`sheet ${flush ? 'sheet-flex' : ''} ${fit ? 'sheet-fit' : ''}`} role="dialog" aria-modal="true" aria-label={label} style={style} onClick={e => e.stopPropagation()}>
         {children}
       </div>

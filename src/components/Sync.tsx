@@ -122,7 +122,7 @@ export function UsernameForm({ name, setName, busy, onSubmit, autoFocus }: { nam
   );
 }
 
-export default function SyncModal({ onClose, anchor }: { onClose: () => void; anchor?: { top: number; right: number } | null }) {
+export default function SyncModal({ onClose }: { onClose: () => void }) {
   const { quests } = useData();
   const sync = useStore(s => s.sync);
   const [name, setName] = useState(sync?.username || '');
@@ -158,7 +158,7 @@ export default function SyncModal({ onClose, anchor }: { onClose: () => void; an
   const report = sync?.report;
 
   return (
-    <Sheet label="Character sync" variant="anchor" width={480} anchor={anchor} onClose={onClose} fit>
+    <Sheet label="Character sync" width={480} onClose={onClose}>
       <div className="sync-pop">
         <div className="sync-head">
           <h2 className="t-page !text-[1.0625rem] flex-1 t-ell">{showList ? `${sync!.username}'s characters` : 'Link your profile'}</h2>

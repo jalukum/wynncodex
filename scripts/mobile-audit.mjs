@@ -319,6 +319,63 @@ for (const prof of profiles) {
   await shot('preview_mobile_sync.png');
   await step('sync: report + merge row', async () => { await click('.sheet button:has-text("matched")'); });
   await step('sync: pick shaman closes sheet', async () => { await click('.sheet .char-row:has-text("Shaman")'); await page.waitForTimeout(700); if (await page.locator('.sheet').count()) throw new Error('sheet did not close after picking'); });
+  await step('sync: header buttons match + logo clean', async () => {
+    const info = await page.evaluate(() => {
+      const btns = [...document.querySelectorAll('.navbar .nav-btn')];
+      const box = b => { const r = b.getBoundingClientRect(), s = getComputedStyle(b); return { h: Math.round(r.height), bg: s.backgroundColor, br: s.borderRadius, bd: s.borderTopColor, sh: s.boxShadow }; };
+      const b = btns.map(box);
+      const logo = document.querySelector('.brand-logo');
+      const ls = logo ? getComputedStyle(logo) : {};
+      const inner = document.querySelector('.prof-btn .w-6, .prof-btn [class*="emeraldbg"]');
+      return { n: btns.length, h: b.map(x => x.h), sameH: b.every(x => x.h === b[0].h), sameBg: b.every(x => x.bg === b[0].bg), sameBd: b.every(x => x.bd === b[0].bd), sameSh: b.every(x => x.sh === b[0].sh), logoBg: ls.backgroundColor, logoFilter: ls.filter, logoShadow: ls.boxShadow, innerBox: !!inner, dot: !!document.querySelector('.prof-dot') };
+    });
+    if (info.n < 3) throw new Error('expected 3 header buttons, got ' + info.n);
+    if (!info.sameH) throw new Error('header button heights differ: ' + info.h);
+    if (!info.sameBg || !info.sameBd || !info.sameSh) throw new Error('header button chrome differs');
+    if (info.innerBox) throw new Error('profile still has an inner square box');
+    if (!info.dot) throw new Error('missing linked-profile dot');
+    if (info.logoFilter && info.logoFilter !== 'none') throw new Error('logo has a filter halo');
+  });
+  await step('sync: reopen switcher stays put (3 times)', async () => {
+    const inspect = async (tag) => {
+      await page.waitForTimeout(450); // past the 400ms backdrop-guard + animation
+      const n = await page.locator('.sheet').count();
+      if (n !== 1) throw new Error(`${tag}: expected 1 sheet, got ${n}`);
+      const g = await page.evaluate(() => {
+        const s = document.querySelector('.sheet').getBoundingClientRect();
+        const kb = document.documentElement.classList.contains('kb-open');
+        return { top: s.top, bot: s.bottom, h: s.height, vh: innerHeight, kb, title: document.querySelector('.sheet .t-page')?.textContent || '' };
+      });
+      if (g.kb) throw new Error(`${tag}: stale kb-open`);
+      if (g.top < 8) throw new Error(`${tag}: sheet cut off at top (${Math.round(g.top)})`);
+      if (g.bot > g.vh + 1) throw new Error(`${tag}: sheet cut off at bottom (${Math.round(g.bot)} / ${g.vh})`);
+      if (g.h > g.vh - 8) throw new Error(`${tag}: sheet taller than viewport`);
+      return g;
+    };
+    const open = async () => { await click('nav .prof-btn, nav button:has-text("Salted"), nav button:has-text("Shaman"), nav button:has-text("Archer")'); await page.waitForSelector('.sheet .char-row, .sheet input[name="wynn-ign"]'); };
+    const close = async () => { await page.keyboard.press('Escape'); await page.waitForTimeout(300); if (await page.locator('.sheet').count()) await page.evaluate(() => document.querySelector('.overlay')?.dispatchEvent(new MouseEvent('click', { bubbles: true }))); await page.waitForTimeout(200); };
+    await open();
+    const first = await inspect('open-1');
+    await click('.sheet .char-row:has-text("Archer")');
+    await page.waitForTimeout(800);
+    if (await page.locator('.sheet').count()) throw new Error('sheet did not close after switching character');
+    await open();
+    const second = await inspect('open-2');
+    if (Math.abs(second.bot - first.bot) > 24 && prof.phone) throw new Error(`sheet jumped: first bot ${first.bot} retry ${second.bot}`);
+    await click('.sheet button:has-text("Different name")');
+    await page.waitForSelector('.sheet input[name="wynn-ign"]');
+    await page.fill('.sheet input[name="wynn-ign"]', 'Salted');
+    await page.press('.sheet input[name="wynn-ign"]', 'Enter');
+    await page.waitForSelector('.sheet .char-row', { timeout: 20000 });
+    await inspect('after-rename');
+    await close();
+    for (let i = 0; i < 3; i++) {
+      await open();
+      await inspect('reopen-' + (i + 1));
+      if (i < 2) await close();
+    }
+    await close();
+  });
   await step('sync: change user form (no autofocus, input+button visible)', async () => {
     await click('nav button:has-text("Salted"), nav button:has-text("Shaman")', 0).catch(async () => { await click('nav button >> nth=1'); });
     await page.waitForSelector('.sheet'); await click('.sheet button:has-text("Different name")'); await page.waitForSelector('.sheet input[name="wynn-ign"]');

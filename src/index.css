@@ -263,6 +263,48 @@ textarea.input { min-height: 96px; }
   background: var(--bg);
   border-bottom: 1px solid var(--edge);
 }
+.brand-mark { background: none; box-shadow: none; filter: none; padding: 0; border: 0; }
+.brand-logo {
+  display: block; width: auto;
+  background: none; border: 0; box-shadow: none; filter: none;
+  image-rendering: auto;
+  -webkit-user-drag: none;
+}
+.brand-logo-sm { height: 32px; }
+.brand-logo-lg { height: 48px; }
+@media (min-width: 1024px) { .brand-logo-lg { height: 64px; } }
+.nav-btn {
+  box-sizing: border-box;
+  height: 40px; min-width: 40px; width: 40px;
+  padding: 0;
+  justify-content: center;
+  background: var(--btn);
+  color: var(--ink);
+  border: 1px solid var(--edge);
+  border-radius: var(--r-ctrl);
+  box-shadow: inset 0 1px 0 var(--btn-hi), var(--shadow);
+}
+.nav-btn .nav-btn-ico {
+  width: 20px; height: 20px;
+  object-fit: contain; object-position: top;
+  background: none; border: 0; box-shadow: none;
+}
+.navbar .prof-btn.is-on {
+  width: auto; min-width: 40px;
+  padding: 0 8px 0 8px;
+  gap: .4rem;
+}
+.prof-dot {
+  width: 7px; height: 7px; flex: none;
+  border-radius: 99px;
+  background: var(--emerald);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--emerald2) 70%, transparent);
+}
+@media (min-width: 1280px) {
+  .navbar .nav-btn[aria-label="Search"] { width: auto; min-width: 40px; padding: 0 12px; }
+}
+
+
 .tab {
   position: relative;
   display: flex; align-items: center; gap: .5rem;
@@ -484,7 +526,7 @@ button, a, [role='button'] { touch-action: manipulation; -webkit-tap-highlight-c
 .split-list { overflow-y: auto; overflow-x: hidden; }
 @media (max-width: 1023px) {
   .app-shell main { padding-bottom: var(--tabbar-h); }
-  .app-shell .navbar { padding-top: env(safe-area-inset-top, 0px); }
+  .app-shell .navbar { padding-top: calc(env(safe-area-inset-top, 0px) + 8px); }
 }
 /* Keyboard: keep the shell on the large viewport, hide the tab bar so it cannot float mid-screen,
    and pin focused surfaces to the visual viewport. */
@@ -492,15 +534,19 @@ html.kb-open .bottom-tabs { visibility: hidden; pointer-events: none; }
 html.kb-open .app-shell main { padding-bottom: 0; }
 html.kb-open .kb-pin { transform: translateY(var(--vv-top, 0px)); }
 html.kb-open .sheet-wrap {
-  align-items: flex-start;
-  padding-top: calc(var(--vv-top, 0px) + 8px);
-  padding-bottom: 0;
+  align-items: flex-end;
+  padding-top: calc(env(safe-area-inset-top, 0px) + 8px);
+  padding-bottom: var(--kb, 0px);
   justify-content: center;
 }
 html.kb-open .sheet-wrap .sheet {
   max-height: calc(var(--vvh, 100lvh) - 16px);
   margin: 0 auto;
 }
+@media (min-width: 640px) {
+  html.kb-open .sheet-wrap { align-items: center; padding-top: 0; }
+}
+
 @media (min-width: 1024px) {
   .split { display: grid; grid-template-columns: minmax(300px, 380px) 1fr; gap: 1.25rem; }
   .split-list { overflow: hidden; }
@@ -509,10 +555,10 @@ html.kb-open .sheet-wrap .sheet {
 .scroll-y { overflow-x: hidden; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
 
 /* Sheets: bottom sheet on phones, dialog / drawer / top-search on larger screens */
-.sheet-wrap { display: flex; align-items: flex-end; justify-content: center; overscroll-behavior: contain; touch-action: none; padding-bottom: var(--kb, 0px); }
+.sheet-wrap { display: flex; align-items: flex-end; justify-content: center; overscroll-behavior: contain; touch-action: none; padding-bottom: max(var(--kb, 0px), env(safe-area-inset-bottom, 0px)); padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); }
 .sheet {
   width: 100%; max-width: 100%;
-  max-height: 85vh; max-height: min(85dvh, calc(var(--vvh, 100dvh) - 12px));
+  max-height: 85vh; max-height: min(85dvh, calc(var(--vvh, 100dvh) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 16px));
   overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y;
   background: var(--surface);
   border: 1px solid var(--edge); border-bottom: 0;
@@ -596,11 +642,11 @@ img[src*="/assets/ico-"] { image-rendering: pixelated; image-rendering: crisp-ed
   animation: prof-check 1s ease-out forwards;
 }
 @keyframes prof-check {
-  0% { opacity: 0; transform: scale(.45); }
+  0% { opacity: 0; transform: scale(.45); visibility: visible; }
   16% { opacity: 1; transform: scale(1.18); }
   30% { transform: scale(1); }
   70% { opacity: 1; transform: scale(1); }
-  100% { opacity: 0; transform: scale(.88); }
+  100% { opacity: 0; transform: scale(.88); visibility: hidden; }
 }
 .pop-in { animation: pop-in .16s ease-out; }
 @keyframes pop-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }

@@ -52,3 +52,14 @@ export function useViewportLock() {
     };
   }, []);
 }
+
+/** Clear stale keyboard lock so a freshly opened sheet is not shoved to the top or padded by --kb. */
+export function resetKeyboardLock() {
+  const root = document.documentElement;
+  const ae = document.activeElement as HTMLElement | null;
+  if (ae && ae !== document.body && ae.blur) ae.blur();
+  root.classList.remove('kb-open');
+  root.style.setProperty('--kb', '0px');
+  root.style.setProperty('--vvh', `${Math.round(window.visualViewport?.height ?? window.innerHeight)}px`);
+  root.style.setProperty('--vv-top', '0px');
+}
