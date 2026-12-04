@@ -1,46 +1,19 @@
-# WynnCodex live-map relay
+# wynn-relay
 
-`api.wynncraft.com` doesn't send CORS headers for `/v3/map/locations/player`, so a page on
-GitHub Pages can't call it from the browser. This tiny Cloudflare Worker fixes that, for your
-own use only:
+Cloudflare Worker behind WynnCodex's "Sign in with Wynncraft". Deployed at https://wynn-relay.jaluku-pinch.workers.dev
+(a separate Worker; it shares nothing with other Workers on the account).
 
-- forwards **only** `GET /v3/map/locations/player` (every other path is a 404)
-- passes your `Authorization: Bearer …` header straight to Wynncraft and stores nothing
-- answers only pages from `https://jalukum.github.io` (`ALLOWED_ORIGINS` in `wrangler.toml`)
-- free tier is plenty (one request every 15 s while the map is open)
+- `POST /oauth/token` `{ code, code_verifier, redirect_uri }` → forwards to `POST https://api.wynncraft.com/v3/oauth/token`
+  with `CLIENT_ID` + PKCE. WynnCodex is a **public** OAuth app, so no client secret is sent (a `CLIENT_SECRET` secret is only
+  used if one is ever configured for a private app).
+- `GET` allow-listed routes, forwarded with the caller's own `Authorization: Bearer` token:
+  `/v3/oauth/me`, `/v3/map/locations/player`, `/v3/player/whoami`, `/v3/player/{name|uuid}` (`?fullResult`),
+  `/v3/player/{id}/characters`, `/v3/player/{id}/characters/{uuid}`, `/v3/player/{id}/characters/{uuid}/abilities`.
+- CORS only for `ALLOWED_ORIGINS`; the code exchange only for `REDIRECT_URIS` (see `wrangler.toml`).
+- Nothing is logged or stored (no KV/D1, observability off, `Cache-Control: no-store`).
 
-The token is never put in the Worker. The app keeps it in your phone's `localStorage` and sends
-it with each request.
-
-## 1. Get a Wynncraft API token
-1. Sign in at https://wynncraft.com and open the **Account Dashboard**.
-2. Go to the **API Tokens** (Developer) section and create a token. Give it access to your
-   map location if it asks for scopes.
-3. Copy the token. Treat it like a password.
-
-## 2. Deploy the Worker (your Cloudflare account)
-Easiest, in the browser:
-1. https://dash.cloudflare.com → **Workers & Pages** → **Create** → **Create Worker**.
-2. Name it `wynn-relay`, click **Deploy**, then **Edit code**.
-3. Replace the code with `src/index.js` from this folder and click **Deploy**.
-4. **Settings → Variables**: add `ALLOWED_ORIGINS` = `https://jalukum.github.io`.
-5. Copy the URL, e.g. `https://wynn-relay.<your-subdomain>.workers.dev`.
-
-Or with the CLI, logged into **your** account:
 ```sh
 cd worker
-npx wrangler login
 npx wrangler deploy
+npx wrangler secret put CLIENT_ID   # Wynncraft OAuth Application ID
 ```
-
-Check it: opening `https://wynn-relay.<sub>.workers.dev/v3/map/locations/player` in a browser
-should say `Forbidden origin`. That means it's working and only answers the app.
-
-## 3. Connect the app
-WynnCodex → **⋮ → Live tracking** (or the dot at the top left of the Map tab):
-- **Relay URL**: your `https://wynn-relay.<sub>.workers.dev`
-- **API token**: the token from step 1
-- **Save & test**. "Not online" means the token works and you just aren't in-game.
-
-The app's CSP allows `https://*.workers.dev`. If you put the Worker on a custom domain, add that
-domain to `connect-src` in `index.html`.

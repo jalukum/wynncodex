@@ -9,7 +9,8 @@ import Ico, { type IcoName } from './Ico';
 import Icon from './Icon';
 import Settings from './Settings';
 import Sheet from './Modal';
-import SyncModal, { classImg } from './Sync';
+import SyncModal, { classImg, isOwn } from './Sync';
+import { useAuth } from '../auth';
 export const TABS: { id: string; label: string; short: string; icon: IcoName }[] = [
   { id: 'quests', label: 'Quests', short: 'Quests', icon: 'quest' },
   { id: 'items', label: 'Items & Builds', short: 'Items', icon: 'items' },
@@ -42,7 +43,7 @@ function useTabIndicator(section: string) {
 }
 
 export default function Header({ section, onSearch, compact }: { section: string; onSearch: () => void; compact: boolean }) {
-  const theme = useStore(s => s.theme); const char = useStore(activeChar); const sync = useStore(s => s.sync);
+  const theme = useStore(s => s.theme); const char = useStore(activeChar); const sync = useStore(s => s.sync); const auth = useAuth();
   const profRef = useRef<HTMLButtonElement>(null);
   const [menu, setMenu] = useState(false); const [pop, setPop] = useState<'' | 'em' | 'set'>(''); const [syncOpen, setSyncOpen] = useState(false);
   const [check, setCheck] = useState(0);
@@ -103,7 +104,7 @@ export default function Header({ section, onSearch, compact }: { section: string
           <button onClick={onSearch} className="btn nav-btn text-[var(--ink2)]" aria-label="Search"><Icon n="search" s={16} /><span className="hidden xl:inline font-medium">Search</span><kbd className="hidden lg:inline">Ctrl K</kbd></button>
           <button ref={profRef} className={`btn nav-btn prof-btn${char ? ' is-on' : ''}`} onClick={openSync} aria-label={char ? (sync?.username || 'Profile') : 'Sync'}>
             {char
-              ? <><img src={classImg(char.type)} className="nav-btn-ico pixel" alt="" /><span className="max-w-[64px] min-[400px]:max-w-[90px] truncate">{sync?.username}</span><span className="text-[var(--gold)] font-semibold text-sm leading-none tabular-nums">{char.level}</span><i className="prof-dot" aria-hidden /></>
+              ? <><img src={classImg(char.type)} className="nav-btn-ico pixel" alt="" /><span className="max-w-[64px] min-[400px]:max-w-[90px] truncate">{sync?.username}</span><span className="text-[var(--gold)] font-semibold text-sm leading-none tabular-nums">{char.level}</span><i className="prof-dot" data-state={auth?.expired ? 'expired' : auth && isOwn(sync, auth.profiles) ? 'auth' : 'public'} aria-hidden /></>
               : <Icon n="user" s={16} />}
             {check ? <span key={check} className="prof-check" aria-hidden><Icon n="check" s={11} /></span> : null}
           </button>

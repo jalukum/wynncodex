@@ -1,4 +1,6 @@
 import { wynnPlayer, wynnChar } from '../wynn';
+import { authNotice, primaryProfile, useAuth, type Profile } from '../auth';
+import { SignInButton, SignInPanel, SignedInLine } from './Account';
 import { asset } from '../asset';
 import { useEffect, useRef, useState } from 'react';
 import { getState, setState, useStore } from '../store';
@@ -30,6 +32,7 @@ function asChar(id: string, c: any): Character {
     quests: Array.isArray(c.quests) ? c.quests : [],
     dungeons: c.dungeons?.list || {}, raids: c.raids?.list || {},
     discoveries: c.discoveries, gamemode: modes(c.gamemode), contentCompletion: c.contentCompletion,
+    ...(c.skillPoints && typeof c.skillPoints === 'object' ? { skillPoints: c.skillPoints } : {}),
   };
 }
 
@@ -55,8 +58,20 @@ export async function fetchPlayer(username: string, wiki: { name: string; title:
     if (c) characters = characters.map(ch => ch.id === activeId ? asChar(ch.id, { ...ch, ...c, quests: c.quests ?? ch.quests, dungeons: c.dungeons ?? { list: ch.dungeons }, raids: c.raids ?? { list: ch.raids } }) : ch);
   }
   const report = buildReport(characters, activeId, false, wiki);
-  return { username: d.username, rank: d.supportRank || d.rank, fetchedAt: Date.now(), characters, activeId, merge: false, report };
+  return { username: d.username, uuid: d.uuid, rank: d.supportRank || d.rank, fetchedAt: Date.now(), characters, activeId, merge: false, report };
 }
+
+/** Load the signed-in user's own profile (by UUID, through the relay with their OAuth token) and make it the linked one. */
+export async function syncOwn(profile: Profile, wiki: { name: string; title: string }[]): Promise<Sync> {
+  const s = { ...(await fetchPlayer(profile.uuid, wiki)), own: true };
+  setState(() => ({ sync: s, skipLink: false }));
+  const ch = s.characters.find(c => c.id === s.activeId) || s.characters[0];
+  toast(`Synced ${s.report?.matched ?? ch?.quests.length ?? 0} quests from ${cap(ch?.type.toLowerCase())} Lv ${ch?.level}`);
+  return s;
+}
+/** Is this synced profile one of the signed-in account's own linked players? */
+export const isOwn = (sync: Sync | undefined, profiles: Profile[] = []) =>
+  !!sync && profiles.some(p => (sync.uuid && p.uuid.replace(/-/g, '') === sync.uuid.replace(/-/g, '')) || p.username.toLowerCase() === sync.username.toLowerCase());
 
 function buildReport(characters: Character[], activeId: string | undefined, merge: boolean, wiki: { name: string; title: string }[]): SyncReport {
   const names = merge ? [...new Set(characters.flatMap(c => c.quests))] : (characters.find(c => c.id === activeId) || characters[0])?.quests || [];
@@ -125,28 +140,29 @@ export function UsernameForm({ name, setName, busy, onSubmit, autoFocus }: { nam
 export default function SyncModal({ onClose }: { onClose: () => void }) {
   const { quests } = useData();
   const sync = useStore(s => s.sync);
-  const [name, setName] = useState(sync?.username || '');
+  const auth = useAuth();
+  const signed = !!auth && !auth.expired && auth.profiles.length > 0;
+  const me = primaryProfile(auth);
+  const own = signed && isOwn(sync, auth!.profiles);
+  const [name, setName] = useState(sync && !own ? sync.username : '');
   const [edit, setEdit] = useState(!sync);
   const [busy, setBusy] = useState(false);
   const [picking, setPicking] = useState<string | null>(null);
-  const [err, setErr] = useState('');
+  const [err, setErr] = useState(() => authNotice(true));
   const [reportOpen, setReportOpen] = useState(false);
   const chars = sync?.characters || [];
   const showList = !!sync && !edit;
 
-  const run = async (u = name) => {
-    if (!u.trim()) return;
-    setBusy(true); setErr('');
-    try {
-      const s = await fetchPlayer(u, quests);
-      setState(() => ({ sync: s, skipLink: false }));
-      setEdit(false);
-      const ch = s.characters.find(c => c.id === s.activeId) || s.characters[0];
-      toast(`Synced ${s.report?.matched ?? ch?.quests.length ?? 0} quests from ${cap(ch?.type.toLowerCase())} Lv ${ch?.level}`);
-    } catch (e: any) { setErr(e.message); }
-    finally { setBusy(false); }
-  };
-  const pick = async (c: Character) => { setPicking(c.id); await applyChar(c, sync?.username || name, quests); setPicking(null); onClose(); };
+  const wrap = async (f: () => Promise<unknown>) => { setBusy(true); setErr(''); try { await f(); setEdit(false); } catch (e: any) { setErr(e.message); } finally { setBusy(false); } };
+  const run = (u = name) => u.trim() ? wrap(async () => {
+    const s = await fetchPlayer(u, quests);
+    setState(() => ({ sync: { ...s, own: signed && isOwn(s, auth!.profiles) }, skipLink: false }));
+    const ch = s.characters.find(c => c.id === s.activeId) || s.characters[0];
+    toast(`Synced ${s.report?.matched ?? ch?.quests.length ?? 0} quests from ${cap(ch?.type.toLowerCase())} Lv ${ch?.level}`);
+  }) : undefined;
+  const mine = (p: Profile | undefined = me) => p ? wrap(() => syncOwn(p, quests)) : undefined;
+  const refresh = () => own && sync?.uuid ? mine(auth!.profiles.find(p => isOwn({ ...sync, characters: [] }, [p])) || me) : run(sync!.username);
+  const pick = async (c: Character) => { setPicking(c.id); await applyChar(c, sync?.uuid || sync?.username || name, quests); setPicking(null); onClose(); };
 
   const toggleMerge = () => setState(s => {
     if (!s.sync) return {};
@@ -156,26 +172,35 @@ export default function SyncModal({ onClose }: { onClose: () => void }) {
     return { sync: { ...s.sync, merge, report } };
   });
   const report = sync?.report;
+  const browse = <>
+    <UsernameForm name={name} setName={setName} busy={busy} onSubmit={() => run()} autoFocus={signed} />
+    <p className="t-meta">Shows only what that player made public.</p>
+  </>;
+  const title = showList ? `${sync!.username}'s characters` : signed ? 'Browse a public profile' : 'Link your profile';
 
   return (
     <Sheet label="Character sync" width={480} onClose={onClose}>
       <div className="sync-pop">
         <div className="sync-head">
-          <h2 className="t-page !text-[1.0625rem] flex-1 t-ell">{showList ? `${sync!.username}'s characters` : 'Link your profile'}</h2>
-          {showList && <button className="btn btn-ghost !p-1.5" aria-label="Refresh" disabled={busy} onClick={() => run(sync!.username)}><Icon n="refresh" s={16} className={busy ? 'animate-spin' : ''} /></button>}
+          <h2 className="t-page !text-[1.0625rem] flex-1 t-ell">{title}</h2>
+          {showList && <button className="btn btn-ghost !p-1.5" aria-label="Refresh" disabled={busy} onClick={refresh}><Icon n="refresh" s={16} className={busy ? 'animate-spin' : ''} /></button>}
           <button className="btn btn-ghost !p-1.5" onClick={onClose} aria-label="Close"><Icon n="x" s={16} /></button>
         </div>
-        {!showList && <>
-          <UsernameForm name={name} setName={setName} busy={busy} onSubmit={() => run()} autoFocus />
-          <p className="t-meta">Enter your Minecraft username, then pick a character.</p>
-        </>}
+        {!showList && (signed
+          ? <>{browse}{me && <button type="button" className="btn w-full justify-center" disabled={busy} onClick={() => mine()}><Icon n="user" s={15} />Back to my profile ({me.username})</button>}</>
+          : <SignInPanel returnTo={location.hash || '#/quests'} blurb="Syncs your own characters, quests and live map position. Wynncraft asks what to share; the sign-in stays on this device." secondary={browse} secondaryOpen={!!sync} />)}
         {err && <p className="t-meta !text-[var(--danger)]">{err}</p>}
         {busy && !showList && <p className="t-meta">Loading characters…</p>}
         {showList && <>
+          {signed && auth!.profiles.length > 1 && own && (
+            <div className="opt-grid prof-pick" style={{ ['--oc' as any]: Math.min(3, auth!.profiles.length) }}>
+              {auth!.profiles.map(p => <button key={p.uuid} type="button" className="opt" data-on={isOwn({ ...sync!, characters: [] }, [p])} disabled={busy} onClick={() => mine(p)}><span className="t-ell">{p.username}</span></button>)}
+            </div>
+          )}
           <CharTiles chars={chars} activeId={sync!.activeId} busyId={picking} onPick={pick} merge={!!sync!.merge} onMerge={toggleMerge} />
           <div className="sync-foot">
             <button type="button" className="ml-auto t-meta underline" onClick={() => setReportOpen(o => !o)} aria-expanded={reportOpen}>{report ? `${report.matched}/${report.api} matched` : 'Report'}</button>
-            <button type="button" className="t-meta underline" onClick={() => { setEdit(true); setName(''); }}>Different name</button>
+            <button type="button" className="t-meta underline" onClick={() => { setEdit(true); setName(''); setErr(''); }}>{signed ? 'Other player' : 'Different name'}</button>
           </div>
           <Collapse open={reportOpen}>
             <div className="pt-3 t-meta !text-[var(--ink2)]">
@@ -184,6 +209,8 @@ export default function SyncModal({ onClose }: { onClose: () => void }) {
               <button type="button" className="mt-1 underline text-[var(--ink3)]" onClick={() => { setState(() => ({ sync: undefined })); onClose(); }}>Disconnect</button>
             </div>
           </Collapse>
+          {signed && !own && <button type="button" className="btn w-full justify-center" disabled={busy} onClick={() => mine()}><Icon n="user" s={15} />Back to my profile ({me!.username})</button>}
+          {signed ? <SignedInLine /> : <SignInPanel returnTo={location.hash || '#/quests'} />}
         </>}
       </div>
     </Sheet>

@@ -7,7 +7,10 @@ import { cap } from '../util';
 import Icon from '../components/Icon';
 import Sheet from '../components/Modal';
 import { classImg } from '../components/Sync';
-import { fetchLive, getLive, liveReady, setLive, validRelay, type LiveCfg, type LivePlayer, type LiveResult } from '../live';
+import { fetchLive, getLive, liveReady, manualToken, setLive, type LiveCfg, type LivePlayer, type LiveResult } from '../live';
+import { RELAY } from '../config';
+import { useAuth } from '../auth';
+import { SignInPanel, SignedInLine } from '../components/Account';
 
 // World <-> image: the main-map render starts at world (x=-2560, z=-6144); 1 px = 1 block at Leaflet zoom 0.
 const X0 = -2560, Z0 = -6144, W = 4608, H = 6144;
@@ -42,13 +45,13 @@ function MapInner({ data, parts }: { data: MapData; parts: string[] }) {
   const [cfg, setCfg] = useState<LiveCfg>(getLive);
   const [live, setLiveRes] = useState<LiveResult | null>(null);
   const [zoom, setZoom] = useState(-2);
-  const char = useStore(activeChar); const username = useStore(s => s.sync?.username);
+  const char = useStore(activeChar); const username = useStore(s => s.sync?.username); const auth = useAuth();
   const players = live?.players || [];
   const me = players.find(p => p.kind === 'me');
 
   useEffect(() => { if (parts[0] === 'live') setSheet('live'); }, [parts[0]]);
   const closeSheet = () => { setSheet(''); if (location.hash.startsWith('#/map/live')) location.replace('#/map'); };
-  useEffect(() => { const f = () => setCfg(getLive()); addEventListener('wc-live', f); return () => removeEventListener('wc-live', f); }, []);
+  useEffect(() => { const f = () => setCfg(c => { const n = getLive(); return n.token === c.token && n.source === c.source ? c : n; }); addEventListener('wc-live', f); addEventListener('wc-auth', f); return () => { removeEventListener('wc-live', f); removeEventListener('wc-auth', f); }; }, []);
 
   // ---- map setup (once) ----
   useEffect(() => {
@@ -185,11 +188,11 @@ function MapInner({ data, parts }: { data: MapData; parts: string[] }) {
         </span>
       </div>
       <button className="map-status" data-state={status?.state || 'off'} onClick={() => setSheet(liveReady(cfg) ? (status?.state === 'ok' ? 'people' : 'live') : 'live')}>
-        <i aria-hidden />{status ? status.msg : 'Live tracking off'}
+        <i aria-hidden />{status ? status.msg : auth?.expired ? 'Sign-in expired' : 'Sign in for live position'}
       </button>
       {sheet === 'filters' && <FilterSheet data={data} counts={counts} pref={pref} onChange={setPref} onClose={closeSheet} />}
       {sheet === 'people' && <PeopleSheet live={status} players={players} onCenter={centerOn} onSettings={() => setSheet('live')} onClose={closeSheet} />}
-      {sheet === 'live' && <LiveSheet cfg={cfg} onClose={closeSheet} />}
+      {sheet === 'live' && <LiveSheet cfg={cfg} live={status} onClose={closeSheet} />}
     </div>
   );
 }
@@ -243,32 +246,43 @@ function PeopleSheet({ live, players, onCenter, onSettings, onClose }: { live: L
   );
 }
 
-function LiveSheet({ cfg, onClose }: { cfg: LiveCfg; onClose: () => void }) {
-  const [relay, setRelay] = useState(cfg.relay); const [token, setToken] = useState(cfg.token);
+function LiveSheet({ cfg, live, onClose }: { cfg: LiveCfg; live: LiveResult | null; onClose: () => void }) {
+  const auth = useAuth(); const signed = !!auth && !auth.expired;
+  const [token, setToken] = useState(manualToken);
   const [busy, setBusy] = useState(false); const [res, setRes] = useState<LiveResult | null>(null);
-  const okRelay = validRelay(relay);
   const save = async () => {
-    if (!okRelay || !token.trim()) return;
-    setBusy(true); const c = { relay: relay.trim(), token: token.trim() };
+    if (!token.trim()) return;
+    setBusy(true); const c: LiveCfg = { relay: RELAY, token: token.trim(), source: 'manual' };
     const r = await fetchLive(c).catch(() => null); setRes(r); setBusy(false);
-    if (r && (r.state === 'ok' || r.state === 'offline')) { setLive(c); if (r.state === 'ok') onClose(); }
+    if (r && (r.state === 'ok' || r.state === 'offline')) { setLive(c.token); if (r.state === 'ok') onClose(); }
   };
+  const msg = (r: LiveResult | null) => !r ? null : r.state === 'offline' ? 'Connected. You’re not online right now; your dot appears once you join a world.' : r.msg;
+  const advanced = (
+    <form className="live-form" onSubmit={e => { e.preventDefault(); save(); }}>
+      <label className="t-label" htmlFor="live-token">Personal API token</label>
+      <input id="live-token" className="input" type="password" autoComplete="off" autoCapitalize="off" spellCheck={false} placeholder="From the Wynncraft Account Dashboard" value={token} onChange={e => setToken(e.target.value)} />
+      {res && <p className="live-msg t-meta" data-state={res.state}>{msg(res)}</p>}
+      <div className="flex gap-2">
+        <button type="button" className="btn flex-1 justify-center" disabled={!manualToken() && !token} onClick={() => { setLive(null); setToken(''); setRes(null); }}>Clear</button>
+        <button type="submit" className="btn flex-1 justify-center" disabled={busy || !token.trim()}>{busy ? 'Testing…' : 'Save & test'}</button>
+      </div>
+    </form>
+  );
   return (
     <Sheet label="Live tracking" width={460} onClose={onClose} flush>
       <div className="sheet-head"><h2 className="t-page !text-[1.125rem] flex-1">Live tracking</h2><button className="btn btn-ghost !p-1.5" onClick={onClose} aria-label="Close"><Icon n="x" s={16} /></button></div>
-      <form className="sheet-body live-form" onSubmit={e => { e.preventDefault(); save(); }}>
-        <p className="t-meta">Shows you, your party, friends and guild on your world, refreshed every 15s while the map is open. The token stays on this device only and is never in backups.</p>
-        <label className="t-label" htmlFor="live-relay">Relay URL</label>
-        <input id="live-relay" className="input" inputMode="url" autoCapitalize="off" autoCorrect="off" spellCheck={false} placeholder="https://wynn-relay.you.workers.dev" value={relay} onChange={e => setRelay(e.target.value)} />
-        <label className="t-label" htmlFor="live-token">API token</label>
-        <input id="live-token" className="input" type="password" autoComplete="off" autoCapitalize="off" spellCheck={false} placeholder="From the Wynncraft Account Dashboard" value={token} onChange={e => setToken(e.target.value)} />
-        {res && <p className="live-msg t-meta" data-state={res.state}>{res.state === 'offline' ? 'Token works. You’re not online right now; your dot appears once you join a world.' : res.state === 'ok' ? res.msg : res.msg}</p>}
-        <p className="t-meta live-help">Needs your own relay because api.wynncraft.com doesn’t allow browser calls. Setup steps are in the repo’s <span className="mono">worker/README.md</span>.</p>
-        <button type="submit" hidden />
-      </form>
+      <div className="sheet-body live-form">
+        <p className="t-meta">Shows you, your party, friends and guild on your world, refreshed every 15s while the map is open.</p>
+        {signed ? <>
+          {live && <p className="live-msg t-meta" data-state={live.state}>{msg(live)}</p>}
+          <SignedInLine />
+        </> : <>
+          {cfg.source === 'manual' && live && <p className="live-msg t-meta" data-state={live.state}>Using your personal token · {msg(live)}</p>}
+          <SignInPanel returnTo="#/map" blurb="Wynncraft asks what to share. Your sign-in stays on this device and is never in backups." secondary={advanced} secondaryLabel="Advanced: use a personal API token" />
+        </>}
+      </div>
       <div className="sheet-foot">
-        <button className="btn" disabled={!cfg.relay && !cfg.token && !relay && !token} onClick={() => { setLive(null); setRelay(''); setToken(''); setRes(null); }}>Clear</button>
-        <button className="btn btn-gold" disabled={busy || !okRelay || !token.trim()} onClick={save}>{busy ? 'Testing…' : 'Save & test'}</button>
+        <button className="btn btn-gold" onClick={onClose}>Done</button>
       </div>
     </Sheet>
   );

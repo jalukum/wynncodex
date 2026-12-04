@@ -11,7 +11,9 @@ import { EmeraldIcon } from '../components/Emerald';
 import { goQuest } from '../components/Header';
 import { Collapse, celebrate } from '../components/Disclose';
 import { Browse, Detail, ListRow, PageHeader, Tile, Tiles } from '../components/Hub';
-import { CharTiles, UsernameForm, applyChar, classImg, fetchPlayer } from '../components/Sync';
+import { CharTiles, UsernameForm, applyChar, classImg, fetchPlayer, isOwn, syncOwn } from '../components/Sync';
+import { SignInPanel } from '../components/Account';
+import { authNotice, primaryProfile, useAuth } from '../auth';
 const DIFF: Record<string, string> = { easy: '#55ff55', medium: '#ffff55', hard: '#ff5555' };
 const STARTS = [1, 11, 21, 31, 41, 51, 61, 71, 81, 91, 101];
 const rangeOf = (a: number) => (a === 101 ? [101, 999] : [a, a + 9]);
@@ -94,24 +96,30 @@ export default function Quests({ parts }: { parts: string[] }) {
 
 function LinkCard() {
   const { quests } = useData();
-  const [name, setName] = useState(''); const [busy, setBusy] = useState(false); const [err, setErr] = useState(''); const [found, setFound] = useState<Sync | null>(null); const [pick, setPick] = useState<string | null>(null);
-  const run = async () => { setBusy(true); setErr(''); try { setFound(await fetchPlayer(name, quests)); } catch (e: any) { setErr(e.message); } finally { setBusy(false); } };
+  const auth = useAuth(); const me = auth && !auth.expired ? primaryProfile(auth) : undefined;
+  const [name, setName] = useState(''); const [busy, setBusy] = useState(false); const [err, setErr] = useState(() => authNotice()); const [found, setFound] = useState<Sync | null>(null); const [pick, setPick] = useState<string | null>(null);
+  const run = async () => { setBusy(true); setErr(''); try { const s = await fetchPlayer(name, quests); setFound({ ...s, own: !!auth && !auth.expired && isOwn(s, auth.profiles) }); } catch (e: any) { setErr(e.message); } finally { setBusy(false); } };
+  const loadMine = async () => { if (!me) return; setBusy(true); setErr(''); try { await syncOwn(me, quests); } catch (e: any) { setErr(e.message); } finally { setBusy(false); } };
   const choose = async (c: Character) => {
     if (!found) return; setPick(c.id);
     setState(() => ({ sync: { ...found, activeId: c.id }, skipLink: false }));
-    await applyChar(c, found.username, quests);
+    await applyChar(c, found.uuid || found.username, quests);
   };
+  const browse = <>
+    <UsernameForm name={name} setName={setName} busy={busy} onSubmit={run} />
+    <p className="t-meta">Shows only what that player made public.</p>
+  </>;
   return (
     <div className="link-card panel kb-pin">
       <div className="flex items-center gap-3"><Ico n="quest" s={32} /><div className="min-w-0"><h1 className="t-page">Link your Wynncraft profile</h1><p className="t-meta">We'll check off the quests your character has already completed.</p></div></div>
-      {!found ? <>
-        <UsernameForm name={name} setName={setName} busy={busy} onSubmit={run} autoFocus />
-        {err && <p className="t-meta !text-[var(--danger)]">{err}</p>}
-      </> : <>
+      {found ? <>
         <div className="t-label">{found.username} — choose your character</div>
         <CharTiles chars={found.characters} activeId={pick || undefined} busyId={pick} onPick={choose} />
-        <button className="t-meta underline text-left" onClick={() => setFound(null)}>Use a different name</button>
-      </>}
+        <button className="t-meta underline text-left" onClick={() => setFound(null)}>Back</button>
+      </> : me ? <>
+        <button className="btn btn-gold w-full justify-center" disabled={busy} onClick={loadMine}><Icon n="user" s={16} />{busy ? 'Loading characters…' : `Load ${me.username}'s characters`}</button>
+      </> : <SignInPanel returnTo="#/quests" blurb="Syncs your own characters and quests, including stats you keep private. Wynncraft asks what to share." secondary={browse} />}
+      {err && <p className="t-meta !text-[var(--danger)]">{err}</p>}
       <button className="btn btn-ghost w-full justify-center text-[var(--ink2)]" onClick={() => setState(() => ({ skipLink: true }))}>Skip and track manually</button>
     </div>
   );

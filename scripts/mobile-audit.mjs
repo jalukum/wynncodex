@@ -3,12 +3,18 @@ import { chromium, devices } from '/tmp/pw/node_modules/playwright/index.mjs';
 const URL = process.env.URL || 'http://127.0.0.1:8795/';
 const SHOTS = '/workspace/wynncraft-wiki/';
 const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox', '--disable-gpu'] });
-const profiles = [
+const profiles0 = [
   { name: 'iPhone14-390', phone: true, opts: { ...devices['iPhone 13'], viewport: { width: 390, height: 844 }, screen: { width: 390, height: 844 } } },
   { name: 'Android-360', phone: true, opts: { ...devices['Pixel 5'], viewport: { width: 360, height: 780 }, screen: { width: 360, height: 780 } } },
   { name: 'Desktop-1440', phone: false, opts: { viewport: { width: 1440, height: 900 } } },
 ];
+const profiles = process.env.ONLY ? profiles0.filter(p => p.name.startsWith(process.env.ONLY)) : profiles0;
 const fails = []; let checks = 0;
+const RELAY = 'https://wynn-relay.jaluku-pinch.workers.dev';
+const CLIENT_ID = (await import('node:fs')).readFileSync('/workspace/wynncraft-wiki/src/config.ts', 'utf8').match(/const CLIENT_ID = '([^']*)'/)[1];
+const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' };
+const nodeCrypto = await import('node:crypto');
+const s256 = v => nodeCrypto.createHash('sha256').update(v).digest('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 
 async function audit(page, label, { phone = true, hub = false } = {}) {
   const r = await page.evaluate(() => {
@@ -149,7 +155,7 @@ for (const prof of profiles) {
   const ctx = await browser.newContext(prof.opts); const page = await ctx.newPage();
   const errs = []; page.on('pageerror', e => errs.push(e.message));
   const L = s => `${prof.name} / ${s}`; const o = { phone: prof.phone };
-  const step = async (name, fn, extra = {}) => { try { await fn(); await page.waitForTimeout(300); await audit(page, L(name), { ...o, ...extra }); } catch (e) { fails.push(`${L(name)}: STEP ERROR ${e.message.split('\n')[0]}`); } };
+  const step = async (name, fn, extra = {}) => { try { await fn(); await page.waitForTimeout(300); await audit(page, L(name), { ...o, ...extra }); } catch (e) { fails.push(`${L(name)}: STEP ERROR ${e.message.split('\n')[0]}`); if (process.env.DBG) await page.screenshot({ path: `/tmp/fail-${fails.length}.png` }).catch(() => {}); } };
   const click = async (sel, nth = 0) => { const l = page.locator(sel).nth(nth); await l.waitFor({ state: 'visible', timeout: 8000 }); prof.phone ? await l.tap() : await l.click(); await page.waitForTimeout(280); };
   const tile = t => click(`.tile:has-text("${t}")`);
   const shot = async f => { if (prof.name.startsWith('iPhone') || (!prof.phone && f === 'preview_desktop.png')) await page.screenshot({ path: SHOTS + f }); };
@@ -160,7 +166,15 @@ for (const prof of profiles) {
   await page.goto(URL + '#/quests', { waitUntil: 'networkidle' }); await page.waitForSelector('.link-card');
 
   // ---- Quests: first run ----
-  await step('quests: first-run link card', async () => {
+  await step('quests: first-run link card (sign-in first, username secondary)', async () => {
+    const sb = await page.evaluate(() => { const b = document.querySelector('.link-card .signin-btn'), alt = document.querySelector('.link-card .signin-alt'), f = document.querySelector('.link-card form'); if (!b) return null;
+      const r = b.getBoundingClientRect(), c = document.querySelector('.link-card').getBoundingClientRect(); return { disabled: b.disabled, w: r.width, cw: c.width, gold: b.classList.contains('btn-gold'), beforeAlt: !!alt && (b.compareDocumentPosition(alt) & 4) > 0, formOpen: !!f?.closest('.fold.is-open'), text: b.textContent }; });
+    if (!sb) throw new Error('no Sign in with Wynncraft button on the start screen');
+    if (sb.disabled || !sb.gold || !/Sign in with Wynncraft/.test(sb.text)) throw new Error('sign-in button not primary: ' + JSON.stringify(sb));
+    if (sb.w < sb.cw - 60) throw new Error('sign-in button not full width');
+    if (!sb.beforeAlt) throw new Error('username option not below sign-in');
+    if (sb.formOpen) throw new Error('username form open by default (should be secondary)');
+    await click('.link-card .signin-alt'); await page.waitForTimeout(350);
     const focused = await page.evaluate(() => document.activeElement?.tagName);
     if (prof.phone && focused === 'INPUT') throw new Error('ign input auto-focused on mobile');
     const attr = await page.evaluate(() => {
@@ -392,7 +406,8 @@ for (const prof of profiles) {
   // ---- Map tab ----
   {
     let relayCalls = 0; let relayMode = 'ok';
-    await page.route('https://wynn-relay.audit.workers.dev/**', r => {
+    await page.route(RELAY + '/**', r => {
+      if (r.request().method() === 'OPTIONS') return r.fulfill({ status: 204, headers: CORS });
       relayCalls++;
       if (relayMode === 'offline') return r.fulfill({ status: 403, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ error: 'Forbidden', detail: 'You are not online on the Wynncraft network. [WAPI44]', code: 403, identifier: 'WAPI44' }) });
       const k = relayCalls * 40;
@@ -444,12 +459,16 @@ for (const prof of profiles) {
       const after = await page.locator('.mk').count(); if (after >= before && before > 0) throw new Error(`toggling categories did not hide markers (${before} -> ${after})`);
       const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('wynncodex.map') || '{}').cats?.quest); if (saved !== false) throw new Error('filter not persisted');
     });
-    await step('map: live tracking setup sheet from status chip', async () => {
-      await click('.map-status'); await page.waitForSelector('.sheet #live-relay');
-      await page.fill('#live-relay', 'https://wynn-relay.audit.workers.dev'); await page.fill('#live-token', 'audit-token');
+    await step('map: live sheet from status chip (sign-in first, token under Advanced)', async () => {
+      const chip = await page.textContent('.map-status'); if (!/Sign in/.test(chip)) throw new Error('signed-out chip text: ' + chip);
+      await click('.map-status'); await page.waitForSelector('.sheet .signin-btn');
+      if (await page.locator('.sheet #live-relay').count()) throw new Error('relay URL is still user-entered');
+      if (await page.evaluate(() => !!document.querySelector('.sheet #live-token')?.closest('.fold.is-open'))) throw new Error('manual token not tucked under Advanced');
+      await click('.sheet .signin-alt:has-text("Advanced")'); await page.waitForSelector('.sheet #live-token', { state: 'visible' });
+      await page.fill('#live-token', 'audit-token');
       await page.evaluate(() => { window.__wcPoll = 1200; });
       await click('.sheet button:has-text("Save & test")');
-      await page.waitForFunction(() => !document.querySelector('.sheet #live-relay'), null, { timeout: 6000 });
+      await page.waitForFunction(() => !document.querySelector('.sheet'), null, { timeout: 6000 });
       const inBackup = await page.evaluate(() => (localStorage.getItem('wynncodex.v1') || '').includes('audit-token')); if (inBackup) throw new Error('token leaked into journal state/backup');
     });
     await step('map: live players + interpolation + people sheet', async () => {
@@ -480,13 +499,113 @@ for (const prof of profiles) {
       if (await page.locator('.pd').count()) throw new Error('stale player dots while offline');
     });
     await step('map: ⋮ menu opens Live tracking', async () => {
-      await click('[aria-label="More"]'); await click('button:has-text("Live tracking")'); await page.waitForSelector('.sheet #live-token');
-      const v = await page.inputValue('#live-relay'); if (!v.includes('audit')) throw new Error('saved relay not prefilled'); await page.waitForTimeout(450);
+      await click('[aria-label="More"]'); await click('button:has-text("Live tracking")'); await page.waitForSelector('.sheet .signin-btn');
+      const v = await page.inputValue('#live-token'); if (v !== 'audit-token') throw new Error('saved token not prefilled'); await page.waitForTimeout(450);
       await page.keyboard.press('Escape'); await page.waitForTimeout(500);
       if (!/#\/map$/.test(await page.evaluate(() => location.hash))) throw new Error('hash not reset after closing live sheet');
     });
     await page.evaluate(() => { localStorage.removeItem('wynncodex.live'); window.__wcPoll = 0; });
-    await page.unroute('https://wynn-relay.audit.workers.dev/**');
+    await page.unroute(RELAY + '/**');
+  }
+
+  // ---- Sign in with Wynncraft (OAuth2 + PKCE), mocked Wynncraft + relay ----
+  {
+    const SU = (await (await fetch(URL + 'api/player/Salted')).json()).uuid;
+    let authUrl = null, tokenBody = null, mode = 'ok', signedPhase = false; const authHdrs = [], leaked = [];
+    const onReq = rq => { if (signedPhase && /proxy\.cors\.dev|corsproxy\.net|cors\.lol|\/api\/player/.test(rq.url())) leaked.push(rq.url()); };
+    page.on('request', onReq);
+    await page.route('https://wynncraft.com/authorize**', r => {
+      authUrl = new globalThis.URL(r.request().url());
+      const back = new globalThis.URL(authUrl.searchParams.get('redirect_uri'));
+      back.searchParams.set('code', 'audit-code'); back.searchParams.set('state', authUrl.searchParams.get('state') || '');
+      r.fulfill({ status: 302, headers: { location: back.toString() } });
+    });
+    const j = (r, status, body) => r.fulfill({ status, contentType: 'application/json', headers: CORS, body: JSON.stringify(body) });
+    await page.route(RELAY + '/**', async r => {
+      const rq = r.request(); const u = new globalThis.URL(rq.url());
+      if (rq.method() === 'OPTIONS') return r.fulfill({ status: 204, headers: CORS });
+      if (u.pathname === '/oauth/token') { tokenBody = JSON.parse(rq.postData() || '{}'); return j(r, 200, { access_token: 'wgc_audit_token_123', token_type: 'bearer', scope: 'identify main_access' }); }
+      authHdrs.push(rq.headers().authorization || '');
+      if (mode === 'expired') return j(r, 403, { error: 'InvalidTokenError', detail: 'Invalid token [WAUTHENTICATION2]', code: 403, identifier: 'WAUTHENTICATION2' });
+      if (u.pathname === '/v3/oauth/me') return j(r, 200, { application: { client_id: 'audit-client', scopes: ['identify', 'main_access'] }, profiles: { [SU]: { username: 'Salted', primary: true, rank: 'Player', supportRank: null, accessRules: {} } } });
+      if (u.pathname === '/v3/map/locations/player') return j(r, 200, [{ name: 'Salted', uuid: SU, server: 'WC1', x: 470, y: 70, z: -1600, party: [], friends: [], guild: [] }]);
+      if (u.pathname.startsWith('/v3/player/')) { const up = await fetch(URL + 'api' + u.pathname.slice(3) + u.search); return r.fulfill({ status: up.status, contentType: 'application/json', headers: CORS, body: await up.text() }); }
+      return j(r, 404, { error: 'NotFound' });
+    });
+    await page.evaluate(() => { localStorage.removeItem('wynncodex.live'); localStorage.removeItem('wynncodex.auth'); });
+    await page.goto(URL + '#/quests'); await page.waitForSelector('.who');
+    await step('auth: profile sheet offers Sign in with Wynncraft', async () => {
+      await click('nav .prof-btn'); await page.waitForSelector('.sheet .signin-btn');
+      const g = await page.evaluate(() => { const s = document.querySelector('.sheet').getBoundingClientRect(); return { bot: s.bottom, top: s.top, vh: innerHeight }; });
+      if (g.top < 8 || g.bot > g.vh + 1) throw new Error('sheet cut off with sign-in row ' + JSON.stringify(g));
+      await assertNoScroll(page, '.sheet', 'sync sheet w/ sign-in');
+    });
+    await shot('preview_mobile_signin.png');
+    await step('auth: sign-in round trip (state + PKCE S256, scopes, redirect back, own profile synced)', async () => {
+      signedPhase = true;
+      await click('.sheet .signin-btn');
+      await page.waitForFunction(() => !location.search && document.querySelector('.sheet .signed-in'), null, { timeout: 25000 });
+      const q = Object.fromEntries(authUrl.searchParams);
+      if (q.client_id !== CLIENT_ID || q.response_type !== 'code') throw new Error('authorize params ' + JSON.stringify(q));
+      if (q.redirect_uri !== URL) throw new Error('redirect_uri ' + q.redirect_uri);
+      for (const sc of ['identify', 'main_access', 'character_list_access', 'character_data_access', 'character_build_access', 'online_status']) if (!q.scope.split(' ').includes(sc)) throw new Error('missing scope ' + sc);
+      if (!q.state || q.state.length < 20) throw new Error('weak/missing state');
+      if (q.code_challenge_method !== 'S256' || q.code_challenge_type !== 'S256') throw new Error('PKCE method params');
+      if (!tokenBody || tokenBody.code !== 'audit-code' || tokenBody.redirect_uri !== URL) throw new Error('token body ' + JSON.stringify(tokenBody));
+      if (s256(tokenBody.code_verifier) !== q.code_challenge) throw new Error('code_challenge != S256(code_verifier)');
+      if ('client_secret' in tokenBody) throw new Error('client secret sent from the browser');
+      const st = await page.evaluate(() => ({ hash: location.hash, auth: localStorage.getItem('wynncodex.auth') || '', v1: localStorage.getItem('wynncodex.v1') || '', title: document.querySelector('.sheet .t-page')?.textContent, who: document.querySelector('.sheet .signed-in')?.textContent, rows: document.querySelectorAll('.sheet .char-row').length }));
+      if (st.hash !== '#/quests') throw new Error('hash not restored: ' + st.hash);
+      if (!st.auth.includes('wgc_audit_token_123')) throw new Error('token not stored');
+      if (st.v1.includes('wgc_audit')) throw new Error('token leaked into journal state/backup');
+      if (!/Salted's characters/.test(st.title) || !/Signed in as Salted/.test(st.who)) throw new Error('identity not shown: ' + st.title + ' / ' + st.who);
+      if (st.rows < 15) throw new Error('own characters not loaded: ' + st.rows);
+      if (!authHdrs.length || authHdrs.some(h => h !== 'Bearer wgc_audit_token_123')) throw new Error('relay calls without the OAuth bearer');
+      if (leaked.length) throw new Error('personal calls went through public proxies: ' + leaked[0]);
+      await page.waitForFunction(() => document.querySelector('.prof-dot')?.dataset.state === 'auth', null, { timeout: 15000 }).catch(async () => { throw new Error('header dot ' + await page.getAttribute('.prof-dot', 'data-state')); });
+    });
+    await shot('preview_mobile_signedin.png');
+    await step('auth: pick character through relay', async () => {
+      const n0 = authHdrs.length; await click('.sheet .char-row:has-text("Shaman")'); await page.waitForTimeout(900);
+      if (authHdrs.length <= n0) throw new Error('character refresh did not use the relay');
+      if (leaked.length) throw new Error('leak: ' + leaked[0]);
+    });
+    await step('auth: map uses the sign-in (no token form)', async () => {
+      await page.evaluate(() => { window.__wcPoll = 1200; }); await page.goto(URL + '#/map'); await page.waitForSelector('.leaflet-container');
+      await page.waitForSelector('.pd-me', { state: 'attached', timeout: 8000 }).catch(async () => { throw new Error('no .pd-me; status=' + await page.textContent('.map-status') + ' auth=' + await page.evaluate(() => localStorage.getItem('wynncodex.auth')?.slice(0, 120)) + ' hdrs=' + authHdrs.slice(-3)); });
+      const st = await page.textContent('.map-status'); if (!/Live/.test(st)) throw new Error('status ' + st);
+      await click('[aria-label="More"]'); await click('button:has-text("Live tracking")'); await page.waitForSelector('.sheet .signed-in');
+      if (await page.locator('.sheet .signin-btn').count()) throw new Error('sign-in button shown while signed in');
+      await click('.sheet button:has-text("Done")'); await page.waitForTimeout(500);
+    });
+    await step('auth: expired token -> inline status + re-auth prompt', async () => {
+      mode = 'expired';
+      await page.waitForFunction(() => /Sign-in expired/.test(document.querySelector('.map-status')?.textContent || '') || /Sign in/.test(document.querySelector('.map-status')?.textContent || ''), null, { timeout: 8000 });
+      const a = await page.evaluate(() => JSON.parse(localStorage.getItem('wynncodex.auth') || '{}')); if (!a.expired) throw new Error('token not marked expired');
+      const dot = await page.getAttribute('.prof-dot', 'data-state'); if (dot !== 'expired') throw new Error('header dot ' + dot);
+      await click('nav .prof-btn'); await page.waitForSelector('.sheet .signin-btn:has-text("Sign in again")');
+    });
+    await step('auth: re-auth then sign out', async () => {
+      mode = 'ok';
+      await click('.sheet .signin-btn:has-text("Sign in again")');
+      await page.waitForFunction(() => !location.search && document.querySelector('.sheet .signed-in'), null, { timeout: 25000 });
+      if (!/#\/map/.test(await page.evaluate(() => location.hash))) throw new Error('did not return to the map');
+      await click('.sheet .signed-in button:has-text("Sign out")');
+      const a = await page.evaluate(() => localStorage.getItem('wynncodex.auth')); if (a) throw new Error('auth not cleared on sign out');
+      await page.waitForSelector('.sheet .signin-btn');
+      await page.keyboard.press('Escape'); await page.waitForTimeout(300);
+    });
+    await step('auth: cancelled consent shows a notice', async () => {
+      await page.unroute('https://wynncraft.com/authorize**');
+      await page.route('https://wynncraft.com/authorize**', r => { const u = new globalThis.URL(r.request().url()); const back = new globalThis.URL(u.searchParams.get('redirect_uri')); back.searchParams.set('error', 'AccessDenied'); back.searchParams.set('state', u.searchParams.get('state')); r.fulfill({ status: 302, headers: { location: back.toString() } }); });
+      await click('nav .prof-btn'); await click('.sheet .signin-btn');
+      await page.waitForFunction(() => !location.search && /cancelled/.test(document.querySelector('.sheet')?.textContent || ''), null, { timeout: 25000 });
+      if (await page.evaluate(() => localStorage.getItem('wynncodex.auth'))) throw new Error('auth stored after cancel');
+      await page.waitForTimeout(450); await click('.sheet [aria-label="Close"]'); await page.waitForTimeout(400);
+    });
+    page.off('request', onReq);
+    await page.unroute(RELAY + '/**'); await page.unroute('https://wynncraft.com/authorize**');
+    await page.evaluate(() => { window.__wcPoll = 0; });
   }
 
   // ---- menu / search / emerald ----
@@ -503,7 +622,7 @@ await browser.close();
 const fs = await import('node:fs');
 const path = await import('node:path');
 const DIST = '/workspace/wynncraft-wiki/dist';
-const allow = /^(https?:\/\/(www\.)?w3\.org|https?:\/\/leafletjs\.com|https?:\/\/(\*|[\w-]+(\.[\w-]+)*)\.workers\.dev|https?:\/\/reactjs\.org\/docs\/error-decoder|https?:\/\/api\.wynncraft\.com|https?:\/\/proxy\.cors\.dev|https?:\/\/www\.corsproxy\.net|https?:\/\/api\.cors\.lol)/;
+const allow = /^(https?:\/\/(www\.)?w3\.org|https?:\/\/leafletjs\.com|https?:\/\/(\*|[\w-]+(\.[\w-]+)*)\.workers\.dev|https?:\/\/reactjs\.org\/docs\/error-decoder|https?:\/\/api\.wynncraft\.com|https?:\/\/wynncraft\.com\/authorize|https?:\/\/proxy\.cors\.dev|https?:\/\/www\.corsproxy\.net|https?:\/\/api\.cors\.lol)/;
 const extOk = new Set(['.js', '.css', '.html']);
 const found = [];
 const walk = (d) => { for (const n of fs.readdirSync(d)) { const pth = path.join(d, n); if (fs.statSync(pth).isDirectory()) walk(pth); else if (extOk.has(path.extname(pth))) {

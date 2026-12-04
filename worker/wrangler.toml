@@ -1,8 +1,19 @@
+# WynnCodex relay. A NEW, separate Worker; it does not share code, routes or settings with any other Worker on the account.
 name = "wynn-relay"
 main = "src/index.js"
+account_id = "36a30858d9cc4967e44a62d2ada904d8"
 compatibility_date = "2026-11-01"
 workers_dev = true
+preview_urls = false
+# No observability/logpush: requests (and their tokens) are never logged.
+[observability]
+enabled = false
 
 [vars]
-# Comma-separated list of pages allowed to use this relay.
-ALLOWED_ORIGINS = "https://jalukum.github.io"
+# Pages allowed to call this relay (CORS).
+ALLOWED_ORIGINS = "https://jalukum.github.io,http://localhost:8795,http://127.0.0.1:8795"
+# Redirect URIs accepted for the code exchange. Register exactly these in the Wynncraft OAuth app.
+REDIRECT_URIS = "https://jalukum.github.io/wynncodex/,http://localhost:8795/,http://127.0.0.1:8795/"
+
+# Secret (not in this file): CLIENT_ID (public app, PKCE; no CLIENT_SECRET needed)
+#   npx wrangler secret put CLIENT_ID

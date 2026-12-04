@@ -970,3 +970,14 @@ html.kb-open .sheet-fit { max-height: calc(var(--vvh, 100lvh) - 16px) !important
 .live-msg[data-state='offline'] { color: var(--gold); }
 .live-msg[data-state='badtoken'], .live-msg[data-state='error'] { color: #f87171; }
 .live-help { font-size: 11.5px; }
+
+/* ---- Sign in with Wynncraft ---- */
+.signin-panel { display: grid; gap: 8px; }
+.signin-btn { width: 100%; justify-content: center; min-height: 44px; }
+.signin-alt { display: flex; align-items: center; gap: 6px; justify-content: center; padding: 6px 0 2px; color: var(--ink2); }
+.signin-alt-body { display: grid; gap: 8px; padding-top: 6px; }
+.signed-in { display: flex; align-items: center; gap: 6px; padding: 8px 10px; border: 1px solid var(--edge); border-radius: var(--r-ctrl); background: var(--surface2); min-width: 0; }
+.signed-in b { color: var(--ink); font-weight: 600; }
+.prof-pick .opt { justify-content: center; min-width: 0; }
+.prof-dot[data-state='public'] { background: var(--ink3); box-shadow: none; }
+.prof-dot[data-state='expired'] { background: var(--gold); box-shadow: 0 0 0 1px color-mix(in srgb, var(--gold) 60%, transparent); }

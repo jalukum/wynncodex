@@ -5,6 +5,10 @@ import Header, { BottomTabs } from './components/Header';
 import Search from './components/Search';
 import { Burst } from './components/Disclose';
 import { useViewportLock } from './viewport';
+import { getAuth, handleCallback, primaryProfile, refreshIdentity, setAuthNotice } from './auth';
+import { syncOwn, isOwn } from './components/Sync';
+import { getState, setState } from './store';
+import { useData } from './data';
 import Quests from './views/Quests';
 import Items from './views/Items';
 import Dungeons from './views/Dungeons';
@@ -52,10 +56,38 @@ function ViewStage() {
     </>
   );
 }
+/** Finishes "Sign in with Wynncraft" on return (?code&state), then syncs the user's own profile.
+ * On normal loads it re-checks the token (keeps it from idling out, and detects revocation). */
+function useSignIn() {
+  const { quests } = useData();
+  const ran = useRef(false);
+  useEffect(() => {
+    if (ran.current || !quests.length) return; ran.current = true;
+    const openSheet = () => dispatchEvent(new Event('wc-open-sync'));
+    (async () => {
+      const res = await handleCallback();
+      if (res && !res.ok) { setAuthNotice(res.error); openSheet(); return; }
+      if (res?.ok) {
+        const p = primaryProfile(res.auth);
+        if (!p) { setAuthNotice('That Wynncraft account has no linked Minecraft player yet.'); openSheet(); return; }
+        try { await syncOwn(p, quests); } catch (e: any) { setAuthNotice(e.message); }
+        openSheet(); // let them confirm or switch character
+        return;
+      }
+      const a = getAuth();
+      if (a && !a.expired) {
+        const fresh = await refreshIdentity().catch(() => null);
+        const s = getState().sync;
+        if (fresh && !fresh.expired && s && !s.own && isOwn(s, fresh.profiles)) setState(st => ({ sync: st.sync && { ...st.sync, own: true } }));
+      }
+    })();
+  }, [quests.length]);
+}
 function Shell() {
   const { section } = useRoute();
   const [search, setSearch] = useState(false);
   useViewportLock();
+  useSignIn();
   useEffect(() => { const f = (e: KeyboardEvent) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); setSearch(s => !s); } }; addEventListener('keydown', f); return () => removeEventListener('keydown', f); }, []);
   return (
     <div className="app-shell">

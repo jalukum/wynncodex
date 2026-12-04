@@ -1,24 +1,29 @@
-// Live map tracking: polls GET /v3/map/locations/player through the user's own relay (api.wynncraft.com sends no CORS headers).
-// The token lives only in this device's localStorage under its own key; it is never part of the journal backup.
+// Live map tracking: polls GET /v3/map/locations/player through the wynn-relay Worker (api.wynncraft.com sends no CORS headers).
+// Normally uses the "Sign in with Wynncraft" OAuth token; a personal API token (Advanced) is the fallback.
+// Tokens live only in this device's localStorage under their own keys; they are never part of the journal backup.
+import { getAuth, isTokenError, markExpired } from './auth';
+import { RELAY } from './config';
 const KEY = 'wynncodex.live';
-export type LiveCfg = { relay: string; token: string };
+export type LiveCfg = { relay: string; token: string; source: 'oauth' | 'manual' | '' };
 export type LiveKind = 'me' | 'party' | 'friend' | 'guild';
 export type LivePlayer = { uuid: string; name: string; server?: string | null; x: number; y: number; z: number; kind: LiveKind; cls?: string };
 export type LiveState = 'off' | 'loading' | 'ok' | 'offline' | 'badtoken' | 'error';
 export type LiveResult = { state: LiveState; msg: string; players: LivePlayer[]; server?: string; at: number };
 
+export const manualToken = (): string => { try { return String(JSON.parse(localStorage.getItem(KEY) || '{}').token || ''); } catch { return ''; } };
 export function getLive(): LiveCfg {
-  try { const v = JSON.parse(localStorage.getItem(KEY) || '{}'); return { relay: String(v.relay || ''), token: String(v.token || '') }; } catch { return { relay: '', token: '' }; }
+  const a = getAuth();
+  if (a?.token && !a.expired) return { relay: RELAY, token: a.token, source: 'oauth' };
+  const t = manualToken();
+  return t ? { relay: RELAY, token: t, source: 'manual' } : { relay: RELAY, token: '', source: '' };
 }
-export function setLive(c: LiveCfg | null) {
-  if (!c || (!c.relay && !c.token)) localStorage.removeItem(KEY);
-  else localStorage.setItem(KEY, JSON.stringify({ relay: c.relay.trim(), token: c.token.trim() }));
+/** Advanced: store (or clear) a personal API token used when not signed in. */
+export function setLive(token: string | null) {
+  if (!token?.trim()) localStorage.removeItem(KEY);
+  else localStorage.setItem(KEY, JSON.stringify({ token: token.trim() }));
   window.dispatchEvent(new Event('wc-live'));
 }
-export const liveReady = (c: LiveCfg) => !!c.token && validRelay(c.relay);
-export function validRelay(u: string) {
-  try { const x = new URL(u.trim()); return x.protocol === 'https:' || (x.protocol === 'http:' && /^(localhost|127\.0\.0\.1)$/.test(x.hostname)); } catch { return false; }
-}
+export const liveReady = (c: LiveCfg) => !!c.token;
 export const liveUrl = (relay: string) => relay.trim().replace(/\/+$/, '') + '/v3/map/locations/player';
 
 const num = (v: unknown) => { const n = typeof v === 'number' ? v : parseFloat(String(v)); return Number.isFinite(n) ? n : NaN; };
@@ -60,9 +65,11 @@ export async function fetchLive(cfg: LiveCfg, signal?: AbortSignal): Promise<Liv
   }
   let body: any = null; try { body = await r.json(); } catch {}
   if (r.status === 403 || r.status === 401) {
-    const id = String(body?.identifier || body?.error || '');
-    if (/WAPI44/.test(id) || /not online/i.test(String(body?.detail || ''))) return { state: 'offline', msg: 'Not online', players: [], at };
-    return { state: 'badtoken', msg: 'Token rejected', players: [], at };
+    if (isTokenError(r.status, body)) {
+      if (cfg.source === 'oauth') { markExpired(); return { state: 'badtoken', msg: 'Sign-in expired', players: [], at }; }
+      return { state: 'badtoken', msg: 'Token rejected', players: [], at };
+    }
+    return { state: 'offline', msg: 'Not online', players: [], at }; // 403: no eligible online player
   }
   if (r.status === 429) return { state: 'error', msg: 'Rate limited, retrying', players: [], at };
   if (!r.ok) return { state: 'error', msg: `Relay error ${r.status}`, players: [], at };
