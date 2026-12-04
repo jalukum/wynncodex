@@ -881,7 +881,7 @@ html.kb-open .sheet-fit { max-height: calc(var(--vvh, 100lvh) - 16px) !important
 /* ---------- Map ---------- */
 .map-view { position: relative; flex: 1 1 0; min-height: 0; width: 100%; overflow: hidden; background: #0b1416; isolation: isolate; }
 .map-ghost { background: #0b1416; }
-.map-canvas { position: absolute; inset: 0; background: #0b1416; font-family: Inter, system-ui, sans-serif; touch-action: none; }
+.map-canvas { position: absolute; inset: 0; contain: strict; background: #0b1416; font-family: Inter, system-ui, sans-serif; touch-action: none; }
 .map-loading { position: absolute; inset: 0; display: grid; place-items: center; }
 .map-canvas.leaflet-container { background: #0b1416; outline: none; -webkit-tap-highlight-color: transparent; }
 .map-canvas.is-close .map-tiles img, .map-canvas.is-close .leaflet-tile { image-rendering: pixelated; }
@@ -915,20 +915,8 @@ html.kb-open .sheet-fit { max-height: calc(var(--vvh, 100lvh) - 16px) !important
 .map-status[data-state='loading'] i { background: var(--gold); }
 .map-status[data-state='offline'] i { background: var(--gold2); }
 .map-status[data-state='badtoken'] i, .map-status[data-state='error'] i { background: #f87171; }
-/* markers */
-.mk { display: grid; place-items: center; }
-.mk img { width: 18px; height: 18px; image-rendering: pixelated; filter: drop-shadow(0 1px 1px rgba(0,0,0,.8)); pointer-events: none; }
-.map-label { pointer-events: none; }
-.map-label span {
-  position: absolute; left: 0; top: 0; transform: translate(-50%, -50%);
-  display: flex; flex-direction: column; align-items: center; white-space: nowrap;
-  font-family: Inter, system-ui, sans-serif; color: #fff; line-height: 1.1;
-  text-shadow: 0 0 2px #000, 0 1px 2px #000, 0 0 6px rgba(0,0,0,.7);
-}
-.map-label.t0 span { font-size: 13px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #f3d688; }
-.map-label.t1 span { font-size: 13px; font-weight: 700; }
-.map-label.t1 em { font-style: normal; font-size: 10px; font-weight: 600; color: #e6dcc0; }
-.map-label.t2 span { font-size: 11px; font-weight: 600; color: #e9e4d6; }
+/* markers + place names are drawn on one canvas (src/views/mapSprites.ts) */
+.map-sprites { max-width: none !important; max-height: none !important; position: absolute; left: 0; top: 0; transform-origin: 0 0; pointer-events: none; }
 /* players */
 .pd { position: relative; }
 .pd-dot { position: absolute; left: -7px; top: -7px; width: 14px; height: 14px; border-radius: 99px; border: 2px solid #10160f; box-shadow: 0 0 0 1px rgba(255,255,255,.5), 0 2px 6px rgba(0,0,0,.6); }

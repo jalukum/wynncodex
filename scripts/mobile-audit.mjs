@@ -526,15 +526,15 @@ for (const prof of profiles) {
     });
     if (prof.name.startsWith('iPhone')) await page.screenshot({ path: SHOTS + 'preview_mobile_map_plain.png' });
     await step('map: markers render + tap shows name', async () => {
-      await page.waitForFunction(() => document.querySelectorAll('.mk').length > 3, null, { timeout: 8000 });
-      const box = await page.evaluate(() => { const v = document.querySelector('.map-view').getBoundingClientRect(); const mk = [...document.querySelectorAll('.mk')].map(e => e.getBoundingClientRect()).find(r => r.left > v.left + 70 && r.right < v.right - 70 && r.top > v.top + 70 && r.bottom < v.bottom - 40); return mk && { x: mk.left + mk.width / 2, y: mk.top + mk.height / 2 }; });
+      await page.waitForFunction(() => +(document.querySelector('.map-sprites')?.dataset.n || 0) > 3, null, { timeout: 8000 });
+      const box = await page.evaluate(() => { const c = document.querySelector('.map-canvas').getBoundingClientRect(); const mk = document.querySelector('.map-sprites').__wc.markers().find(p => p.x > 70 && p.x < c.width - 70 && p.y > 70 && p.y < c.height - 40); return mk && { x: c.left + mk.x, y: c.top + mk.y }; });
       if (!box) throw new Error('no tappable marker in view');
       prof.phone ? await page.touchscreen.tap(box.x, box.y) : await page.mouse.click(box.x, box.y);
       await page.waitForSelector('.map-pop .leaflet-popup-content b', { timeout: 4000 });
       const t = await page.textContent('.map-pop b'); if (!t || t.length < 2) throw new Error('popup has no name');
     });
     await step('map: filter sheet fits + toggles', async () => {
-      const before = await page.locator('.mk').count();
+      const before = +(await page.getAttribute('.map-sprites', 'data-n'));
       await click('[aria-label="Map filters"]'); await page.waitForSelector('.sheet .map-cat');
       const f = await page.evaluate(() => { const s = document.querySelector('.sheet'), b = s.querySelector('.sheet-body'), r = s.getBoundingClientRect(); return { sh: b.scrollHeight, ch: b.clientHeight, sw: s.scrollWidth, cw: s.clientWidth, top: r.top, bot: r.bottom, vh: innerHeight, n: s.querySelectorAll('.map-cat').length }; });
       if (f.sh > f.ch + 1) throw new Error('filter sheet scrolls');
@@ -543,7 +543,7 @@ for (const prof of profiles) {
       if (f.n < 9) throw new Error('expected 9 filter options, got ' + f.n);
       await click('.sheet .map-cat[data-cat="quest"]'); await click('.sheet .map-cat[data-cat="dungeon"]'); await click('.sheet .map-cat[data-cat="travel"]');
       await click('.sheet button:has-text("Done")'); await page.waitForTimeout(400);
-      const after = await page.locator('.mk').count(); if (after >= before && before > 0) throw new Error(`toggling categories did not hide markers (${before} -> ${after})`);
+      const after = +(await page.getAttribute('.map-sprites', 'data-n')); if (after >= before && before > 0) throw new Error(`toggling categories did not hide markers (${before} -> ${after})`);
       const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('wynncodex.map') || '{}').cats?.quest); if (saved !== false) throw new Error('filter not persisted');
     });
     await step('map: live sheet from status chip (sign-in first, token under Advanced)', async () => {

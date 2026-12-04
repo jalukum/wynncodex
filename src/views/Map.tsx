@@ -10,6 +10,7 @@ import { classImg } from '../components/Sync';
 import { fetchLive, getLive, liveReady, manualToken, setLive, type LiveCfg, type LivePlayer, type LiveResult } from '../live';
 import { RELAY } from '../config';
 import { useAuth } from '../auth';
+import { createSprites } from './mapSprites';
 import { SignInPanel, SignedInLine } from '../components/Account';
 
 // World <-> image: the main-map render starts at world (x=-2560, z=-6144); 1 px = 1 block at Leaflet zoom 0.
@@ -44,7 +45,6 @@ function MapInner({ data, parts }: { data: MapData; parts: string[] }) {
   const [sheet, setSheet] = useState<'' | 'filters' | 'people' | 'live'>(parts[0] === 'live' ? 'live' : '');
   const [cfg, setCfg] = useState<LiveCfg>(getLive);
   const [live, setLiveRes] = useState<LiveResult | null>(null);
-  const [zoom, setZoom] = useState(-2);
   const char = useStore(activeChar); const username = useStore(s => s.sync?.username); const auth = useAuth();
   const players = live?.players || [];
   const me = players.find(p => p.kind === 'me');
@@ -65,12 +65,12 @@ function MapInner({ data, parts }: { data: MapData; parts: string[] }) {
     map.attributionControl.setPrefix(false).addAttribution('Map render: Wynntils · Markers: Wynncraft');
     L.tileLayer(asset('map/tiles/{z}/{x}/{y}.webp'), {
       tileSize: 256, minZoom: -4, maxZoom: 3, minNativeZoom: -4, maxNativeZoom: 0, zoomOffset: 4,
-      bounds: BOUNDS, noWrap: true, keepBuffer: 3, updateWhenIdle: false, className: 'map-tiles',
+      bounds: BOUNDS, noWrap: true, keepBuffer: phone ? 1 : 2, updateWhenIdle: false, updateWhenZooming: false, className: 'map-tiles',
     }).addTo(map);
     const v = prefRef.current.view;
     if (v) map.setView(ll(v[0], v[1]), v[2], { animate: false });
     else map.setView(ll(120, -1560), phone ? -2 : -1.5, { animate: false });
-    const onZoom = () => { setZoom(map.getZoom()); el.current?.classList.toggle('is-close', map.getZoom() > 0.01); };
+    const onZoom = () => { const z = map.getZoom(); el.current?.classList.toggle('is-close', z > 0.01); el.current?.parentElement?.setAttribute('data-zoom', String(z)); };
     map.on('zoomend', onZoom); onZoom();
     map.on('moveend', () => { const c = map.getCenter(); savePref({ ...prefRef.current, view: [Math.round(c.lng), Math.round(c.lat), map.getZoom()] }); });
     mapRef.current = map;
@@ -78,39 +78,16 @@ function MapInner({ data, parts }: { data: MapData; parts: string[] }) {
     return () => { ro.disconnect(); map.remove(); mapRef.current = null; };
   }, []);
 
-  // ---- markers + labels with viewport culling ----
+  // ---- markers + labels: one canvas layer, drawn for the visible area only ----
   useEffect(() => {
     const map = mapRef.current; if (!map) return;
-    const group = L.layerGroup().addTo(map); const labels = L.layerGroup().addTo(map);
-    const cache = new Map<number, L.Marker>(); const lcache = new Map<number, L.Marker>();
-    const icons = data.icons.map(f => L.divIcon({ className: 'mk', iconSize: [26, 26], iconAnchor: [13, 13], html: `<img src="${asset('map/icons/' + f)}" width="18" height="18" alt="" draggable="false">` }));
-    const draw = () => {
-      const z = map.getZoom(); const b = map.getBounds().pad(0.25); const p = prefRef.current;
-      const wantM = new Set<number>();
-      if (z >= -2.5) data.m.forEach((m, i) => { if (p.cats[data.cats[m[2]].id] && b.contains(ll(m[0], m[1]))) wantM.add(i); });
-      for (const [i, mk] of cache) if (!wantM.has(i)) { group.removeLayer(mk); cache.delete(i); }
-      for (const i of wantM) if (!cache.has(i)) {
-        const m = data.m[i]; const cat = data.cats[m[2]];
-        const mk = L.marker(ll(m[0], m[1]), { icon: icons[m[3]], keyboard: false, riseOnHover: true });
-        mk.on('click', () => L.popup({ closeButton: false, offset: [0, -8], autoPanPadding: [16, 16], className: 'map-pop' })
-          .setLatLng(ll(m[0], m[1])).setContent(`<b>${esc(m[4])}</b><span>${esc(cat.label)} · ${m[0]}, ${m[1]}</span>`).openOn(map));
-        group.addLayer(mk); cache.set(i, mk);
-      }
-      const wantL = new Set<number>();
-      if (p.labels) data.labels.forEach((l, i) => {
-        const tier = l[4]; const show = tier === 0 ? z <= -1.5 : tier === 1 ? z >= -3.5 : z >= -1;
-        if (show && b.contains(ll(l[1], l[2]))) wantL.add(i);
-      });
-      for (const [i, mk] of lcache) if (!wantL.has(i)) { labels.removeLayer(mk); lcache.delete(i); }
-      for (const i of wantL) if (!lcache.has(i)) {
-        const l = data.labels[i];
-        const mk = L.marker(ll(l[1], l[2]), { interactive: false, keyboard: false, icon: L.divIcon({ className: `map-label t${l[4]}`, iconSize: [0, 0], html: `<span>${esc(l[0])}${l[3] && l[4] === 1 ? `<em>Lv. ${esc(l[3])}</em>` : ''}</span>` }) });
-        labels.addLayer(mk); lcache.set(i, mk);
-      }
-    };
-    draw(); map.on('moveend zoomend', draw);
-    (map as any)._wcRedraw = draw;
-    return () => { map.off('moveend zoomend', draw); group.remove(); labels.remove(); };
+    const sp = createSprites(map, data, () => prefRef.current, i => {
+      const m = data.m[i]; const cat = data.cats[m[2]];
+      L.popup({ closeButton: false, offset: [0, -8], autoPanPadding: [16, 16], className: 'map-pop' })
+        .setLatLng(ll(m[0], m[1])).setContent(`<b>${esc(m[4])}</b><span>${esc(cat.label)} · ${m[0]}, ${m[1]}</span>`).openOn(map);
+    });
+    (map as any)._wcRedraw = sp.redraw;
+    return () => { sp.destroy(); };
   }, [data]);
   useEffect(() => { savePref(pref); (mapRef.current as any)?._wcRedraw?.(); }, [pref]);
 
@@ -165,7 +142,7 @@ function MapInner({ data, parts }: { data: MapData; parts: string[] }) {
     };
     cancelAnimationFrame(raf.current); raf.current = requestAnimationFrame(step);
     return () => cancelAnimationFrame(raf.current);
-  }, [live]);
+  }, [live?.players, char?.type, username]);
   useEffect(() => () => { for (const v of pm.current.values()) v.mk.remove(); pm.current.clear(); }, []);
 
   const centerOn = (p: LivePlayer) => { const m = mapRef.current; if (!m) return; m.flyTo(ll(p.x, p.z), Math.max(m.getZoom(), 0), { duration: .6 }); setSheet(''); };
@@ -176,7 +153,7 @@ function MapInner({ data, parts }: { data: MapData; parts: string[] }) {
   const others = players.filter(p => p.kind !== 'me').length;
 
   return (
-    <div className="map-view" data-zoom={zoom}>
+    <div className="map-view">
       <div ref={el} className="map-canvas" aria-label="Wynncraft map" />
       <div className="map-ctl map-ctl-r">
         <button className="btn nav-btn map-btn" aria-label="Map filters" onClick={() => setSheet('filters')}><Icon n="filter" s={17} /></button>
