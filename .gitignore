@@ -1,0 +1,11 @@
+node_modules/
+dist/
+*.log
+ngrok.log
+server.log
+preview_*.png
+x_*.png
+.DS_Store
+.vscode/
+.idea/
+tsconfig.tsbuildinfo

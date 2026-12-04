@@ -1,0 +1,37 @@
+// Salted account sync e2e (new hub UI). Usage: node scripts/e2e-sync.mjs
+import { chromium } from '/tmp/pw/node_modules/playwright/index.mjs';
+const URL = 'http://127.0.0.1:8795/';
+const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox', '--disable-gpu'] });
+const page = await (await browser.newContext({ viewport: { width: 1440, height: 900 } })).newPage();
+const errs = []; page.on('pageerror', e => errs.push(e.message));
+const res = { checks: {}, errors: errs }; const ok = (k, v) => { res.checks[k] = v; };
+await page.goto(URL); await page.evaluate(() => localStorage.clear()); await page.goto(URL + '#/quests'); await page.reload();
+await page.waitForSelector('.link-card');
+ok('linkCardShown', true);
+await page.fill('.link-card input', 'Salted'); await page.press('.link-card input', 'Enter');
+await page.waitForSelector('.link-card .char-row', { timeout: 30000 });
+const rows = await page.$$eval('.link-card .char-row', r => r.map(e => e.innerText.replace(/\s+/g, ' ').trim()));
+ok('charCount', rows.length); ok('sortedByLevelDesc', rows.map(r => +r.match(/\b(\d{1,3})\b/)[1]).every((v, i, a) => !i || a[i - 1] >= v));
+const pickRow = async (cls, lvl) => { const i = await page.$$eval('.char-row', (r, [c, l]) => r.findIndex(e => new RegExp(c, 'i').test(e.innerText) && new RegExp(String.raw`\b` + l + String.raw`\b`).test(e.innerText)), [cls, lvl]); return page.locator('.char-row').nth(i); };
+await (await pickRow('Shaman', 68)).click();
+await page.waitForSelector('.who', { timeout: 20000 });
+await page.waitForFunction(() => /3\/158 quests done|Synced 3 quests/.test(document.body.innerText), { timeout: 20000 });
+ok('shamanHeader', (await page.locator('.who').innerText()).replace(/\s+/g, ' '));
+const doneNames = async () => { await page.goto(URL + '#/quests/list/done'); await page.waitForSelector('.row'); await page.waitForTimeout(300); return page.$$eval('.row[data-done="true"] .t-row', e => e.map(x => x.textContent.trim())); };
+const sh = await doneNames(); ok('shamanDone', sh);
+ok('shamanHasKings', sh.some(n => /King's Recruit/i.test(n))); ok('shamanHasSewers', sh.some(n => /Sewers of Ragni/i.test(n))); ok('shamanHasBooty', sh.some(n => /Redbeard's Booty/i.test(n)));
+// switch through the header popover
+await page.click('header button:has-text("Salted"), button:has-text("Salted")'); await page.waitForSelector('.sheet .char-row');
+await (await pickRow('Archer', 120)).click();
+await page.waitForFunction(() => /Synced \d+ quests from Archer Lv 120/.test(document.body.innerText), { timeout: 20000 }).catch(() => {});
+await page.waitForTimeout(500);
+const ar = await doneNames(); ok('archerDoneCount', ar.length);
+for (const n of ['Worm Holes', 'Taproot', 'Headless History', 'Finding the Light', 'The Realm of Light']) ok('archerHas ' + n, ar.some(x => x.toLowerCase().includes(n.toLowerCase())));
+await page.goto(URL + '#/quests'); await page.waitForSelector('.who');
+ok('archerHeader', (await page.locator('.who').innerText()).replace(/\s+/g, ' '));
+await page.click('button:has-text("Salted")'); await page.waitForSelector('.sheet .char-row');
+ok('report', await page.$eval('.sheet', e => (e.innerText.match(/\d+\/\d+ matched/) || [''])[0]));
+await browser.close();
+const c = res.checks;
+const pass = c.sortedByLevelDesc && c.shamanHasKings && c.shamanHasSewers && c.shamanHasBooty && c.archerDoneCount === 34 && c.report === '34/36 matched' && !errs.length;
+console.log(JSON.stringify(res, null, 1)); console.log(pass ? 'E2E PASS' : 'E2E FAIL'); process.exit(pass ? 0 : 1);

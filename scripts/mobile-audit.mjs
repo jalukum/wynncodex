@@ -1,0 +1,362 @@
+// Mobile/desktop interaction audit (Playwright, Chromium w/ iPhone & Android emulation; WebKit unavailable on this box)
+import { chromium, devices } from '/tmp/pw/node_modules/playwright/index.mjs';
+const URL = process.env.URL || 'http://127.0.0.1:8795/';
+const SHOTS = '/workspace/wynncraft-wiki/';
+const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox', '--disable-gpu'] });
+const profiles = [
+  { name: 'iPhone14-390', phone: true, opts: { ...devices['iPhone 13'], viewport: { width: 390, height: 844 }, screen: { width: 390, height: 844 } } },
+  { name: 'Android-360', phone: true, opts: { ...devices['Pixel 5'], viewport: { width: 360, height: 780 }, screen: { width: 360, height: 780 } } },
+  { name: 'Desktop-1440', phone: false, opts: { viewport: { width: 1440, height: 900 } } },
+];
+const fails = []; let checks = 0;
+
+async function audit(page, label, { phone = true, hub = false } = {}) {
+  const r = await page.evaluate(() => {
+    const vw = innerWidth, vh = innerHeight, de = document.documentElement;
+    const out = { vw, vh, scrollW: de.scrollWidth, bodyScrollW: document.body.scrollWidth, docScrollH: de.scrollHeight, scrollY, scrollX, bad: [], inputs: [], text: document.body.innerText };
+    const inScroller = el => { for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) { const o = getComputedStyle(p).overflowX; if ((o === 'auto' || o === 'scroll') && p.scrollWidth > p.clientWidth) return true; } return false; };
+    for (const el of document.querySelectorAll('body *')) {
+      const cs = getComputedStyle(el); if (cs.display === 'none' || cs.visibility === 'hidden') continue;
+      const rc = el.getBoundingClientRect(); if (!rc.width || !rc.height) continue;
+      if (el.closest('.fold:not(.is-open)') || el.closest('.burst') || el.closest('.hero')) continue;
+      if ((rc.right > vw + 1 || rc.left < -1) && !inScroller(el)) out.bad.push(`${el.tagName.toLowerCase()}.${String(el.className?.baseVal ?? el.className).slice(0, 30)} [${Math.round(rc.left)},${Math.round(rc.right)}] "${(el.textContent || '').trim().slice(0, 20)}"`);
+    }
+    for (const el of document.querySelectorAll('input:not([type=range]):not([type=file]):not([type=hidden]), select, textarea')) { const rc = el.getBoundingClientRect(); if (rc.width && parseFloat(getComputedStyle(el).fontSize) < 16) out.inputs.push(parseFloat(getComputedStyle(el).fontSize)); }
+    out.ovx = [...document.querySelectorAll('body *')].filter(e => { const cs = getComputedStyle(e); if (cs.display === 'none' || e.closest('.hero')) return false; return (cs.overflowX === 'auto' || cs.overflowX === 'scroll') && e.scrollWidth > e.clientWidth + 1; }).map(e => e.tagName + '.' + String(e.className).slice(0, 24));
+    out.grids = [...document.querySelectorAll('.tiles')].map(g => {
+      const gr = g.getBoundingClientRect(); const ts = [...g.querySelectorAll(':scope > .tile')].map(t => t.getBoundingClientRect());
+      const hs = ts.map(t => Math.round(t.height * 10) / 10); const rows = {}; ts.forEach(t => { const k = Math.round(t.top); (rows[k] = rows[k] || []).push(t); });
+      const unfilled = Object.values(rows).filter(r => Math.abs(Math.max(...r.map(t => t.right)) - gr.right) > 1.5 || Math.abs(Math.min(...r.map(t => t.left)) - gr.left) > 1.5).length;
+      const cs = ts.length ? getComputedStyle(g.querySelector('.tile-title')) : null; const mf = ts.length ? getComputedStyle(g.querySelector('.tile-meta') || g.querySelector('.tile-title')) : null;
+      return { n: ts.length, minH: Math.min(...hs), maxH: Math.max(...hs), unfilled, title: cs && cs.fontFamily, titleW: cs && cs.fontWeight, meta: mf && mf.fontFamily };
+    });
+    const tb = document.querySelector('.bottom-tabs');
+    if (tb) { const rc = tb.getBoundingClientRect(); const cs = getComputedStyle(tb); out.tab = { bottom: rc.bottom, vis: cs.display !== 'none' && cs.visibility === 'visible' && cs.pointerEvents !== 'none' && rc.height > 0, pos: cs.position }; } out.kbOpen = document.documentElement.classList.contains('kb-open');
+    const sh = document.querySelector('.sheet'); if (sh) { const rc = sh.getBoundingClientRect(); out.sheet = { l: rc.left, r: rc.right, t: rc.top, b: rc.bottom, h: rc.height, sw: sh.scrollWidth, cw: sh.clientWidth }; }
+    const hp = document.querySelector('.hub-page');
+    if (hp) { const t = document.querySelector('.tiles'); out.hub = { sh: hp.scrollHeight, ch: hp.clientHeight, tsh: t?.scrollHeight, tch: t?.clientHeight, clipped: [...document.querySelectorAll('.tile')].filter(e => e.scrollHeight > e.clientHeight + 1 || e.scrollWidth > e.clientWidth + 1).map(e => e.textContent.trim().slice(0, 24)), tiles: document.querySelectorAll('.tile').length }; }
+    return out;
+  });
+  checks++;
+  const err = [];
+  if (r.scrollW > r.vw) err.push(`scrollWidth ${r.scrollW} > innerWidth ${r.vw}`);
+  if (r.bodyScrollW > r.vw) err.push(`body.scrollWidth ${r.bodyScrollW} > ${r.vw}`);
+  if (r.scrollX) err.push(`scrollX=${r.scrollX}`);
+  if (r.scrollY) err.push(`page scrolled Y=${r.scrollY}`);
+  if (r.docScrollH > r.vh + 1) err.push(`document taller than viewport ${r.docScrollH}>${r.vh}`);
+  if (r.bad.length) err.push(`offscreen: ${r.bad.slice(0, 4).join(' | ')}`);
+  if (phone && r.inputs.length) err.push(`input font <16px: ${r.inputs}`);
+  if (/show more|show all|more ·/i.test(r.text)) err.push('found a "Show more/all" string');
+  if (phone) {
+    if (!r.tab) err.push('no tab bar');
+    else if (r.kbOpen) { if (r.tab.vis && r.tab.bottom < r.vh - 40) err.push(`tab bar floating mid-screen while keyboard open (bottom ${r.tab.bottom})`); }
+    else { if (Math.abs(r.tab.bottom - r.vh) > 0.5) err.push(`tab bar bottom ${r.tab.bottom} != ${r.vh}`); if (!r.tab.vis) err.push('tab bar hidden'); if (r.tab.pos !== 'fixed') err.push('tab bar not fixed'); }
+  }
+  if (r.sheet) {
+    if (r.sheet.l < -0.5 || r.sheet.r > r.vw + 0.5 || r.sheet.b > r.vh + 0.5 || r.sheet.t < -0.5) err.push(`sheet outside viewport ${JSON.stringify(r.sheet)}`);
+    if (r.sheet.sw > r.sheet.cw) err.push(`sheet h-scrollable ${r.sheet.sw}>${r.sheet.cw}`);
+  }
+  if (r.ovx.length) err.push(`overflow-x scroll container(s): ${r.ovx.slice(0, 3).join(', ')}`);
+  for (const g of r.grids) {
+    if (!g.n) continue;
+    if (g.maxH - g.minH > 1) err.push(`unequal tile heights ${g.minH}..${g.maxH}`);
+    if (g.unfilled) err.push(`grid has ${g.unfilled} unfilled row(s) (orphaned tile)`);
+    if (/VT323/i.test(g.title + g.meta) || !/Inter/i.test(g.title) || !/Inter/i.test(g.meta)) err.push(`tile font not Inter: ${g.title} / ${g.meta}`);
+    if (+g.titleW < 600) err.push(`tile title weight ${g.titleW}`);
+  }
+  if (hub) {
+    if (!r.hub) err.push('HUB: no .hub-page');
+    else {
+      if (r.hub.sh > r.hub.ch + 1) err.push(`HUB scrolls: scrollHeight ${r.hub.sh} > ${r.hub.ch}`);
+      if (r.hub.tsh > r.hub.tch + 1) err.push(`HUB tiles overflow ${r.hub.tsh} > ${r.hub.tch}`);
+      if (r.hub.clipped.length) err.push(`HUB tiles clipped: ${r.hub.clipped.join(', ')}`);
+    }
+  }
+  if (err.length) fails.push(`${label}: ${err.join('; ')}`);
+  return r;
+}
+const hashOf = page => page.evaluate(() => location.hash);
+
+const assertNoScroll = async (page, sel, label = sel) => {
+  const r = await page.evaluate((s) => {
+    const el = document.querySelector(s);
+    if (!el) return { missing: true };
+    return { sh: el.scrollHeight, ch: el.clientHeight, sw: el.scrollWidth, cw: el.clientWidth, ov: getComputedStyle(el).overflowY };
+  }, sel);
+  if (r.missing) throw new Error(label + ' not found');
+  if (r.sh > r.ch + 1) throw new Error(`${label} scrolls: scrollHeight ${r.sh} > clientHeight ${r.ch}`);
+  if (r.sw > r.cw + 1) throw new Error(`${label} scrolls sideways: ${r.sw} > ${r.cw}`);
+  return r;
+};
+const assertCharPicker = async (page, root = '') => {
+  const q = (s) => (root ? root + ' ' : '') + s;
+  const r = await page.evaluate((root) => {
+    const box = document.querySelector(root ? root + ' .char-grid' : '.char-grid');
+    const tiles = [...(box ? box.querySelectorAll('.char-row') : [])];
+    const merge = document.querySelector(root ? root + ' .char-merge' : '.char-merge');
+    const cs = box && getComputedStyle(box.querySelector('.tiles') || box);
+    const cols = cs ? (cs.gridTemplateColumns || '').trim().split(/\s+/).length : 0;
+    const vis = tiles.filter(t => { const b = t.getBoundingClientRect(), p = box.getBoundingClientRect(); return b.bottom <= p.bottom + 1 && b.top >= p.top - 1; }).length;
+    return { n: tiles.length, sh: box?.scrollHeight, ch: box?.clientHeight, cols, merge: !!merge, mergeIsTile: !!document.querySelector(root ? root + ' .char-all' : '.char-all'), first: tiles[0]?.innerText.replace(/\s+/g, ' '), vis };
+  }, root);
+  if (r.n < 15) throw new Error('expected Salted\'s 15 characters, got ' + r.n);
+  if (r.sh > r.ch + 1) throw new Error(`picker scrolls: ${r.sh} > ${r.ch}`);
+  if (r.vis < r.n) throw new Error(`only ${r.vis}/${r.n} tiles visible in the picker`);
+  if (r.mergeIsTile) throw new Error('All characters is still a tile');
+  if (!/Archer/.test(r.first || '') || !/120/.test(r.first || '')) throw new Error('not sorted by level desc: ' + r.first);
+  return r;
+};
+
+
+const simKb = async (page, px = 300) => page.evaluate((kb) => {
+  const r = document.documentElement;
+  r.classList.add('kb-open');
+  r.style.setProperty('--kb', kb + 'px');
+  r.style.setProperty('--vvh', (innerHeight - kb) + 'px');
+  r.style.setProperty('--vv-top', '0px');
+}, px);
+const clearKb = async (page) => page.evaluate(() => {
+  const r = document.documentElement;
+  r.classList.remove('kb-open');
+  ['--kb','--vvh','--vv-top','--vv-left'].forEach(p => r.style.removeProperty(p));
+});
+const assertKbField = async (page, fieldSel, extraSel) => {
+  const r = await page.evaluate(({ fs, es }) => {
+    const lim = innerHeight - 300;
+    const f = document.querySelector(fs)?.getBoundingClientRect();
+    const x = es ? document.querySelector(es)?.getBoundingClientRect() : null;
+    const tb = document.querySelector('.bottom-tabs');
+    const tcs = tb && getComputedStyle(tb);
+    const tbr = tb?.getBoundingClientRect();
+    const mid = tbr && tcs && tcs.visibility !== 'hidden' && tcs.pointerEvents !== 'none' && tcs.display !== 'none'
+      && tbr.top < lim - 8 && tbr.bottom > 80;
+    return {
+      f, x, lim,
+      tabHidden: !tb || tcs.visibility === 'hidden' || tcs.pointerEvents === 'none' || tcs.display === 'none' || tbr.top >= lim - 1,
+      tabFloating: !!mid,
+      kbOpen: document.documentElement.classList.contains('kb-open'),
+    };
+  }, { fs: fieldSel, es: extraSel || null });
+  if (!r.kbOpen) throw new Error('html.kb-open not set');
+  if (!r.f || r.f.top < 0 || r.f.bottom > r.lim + 1) throw new Error(`input not above keyboard: ${JSON.stringify(r.f)} lim=${r.lim}`);
+  if (r.x && (r.x.top < 0 || r.x.bottom > r.lim + 1)) throw new Error(`companion not above keyboard: ${JSON.stringify(r.x)} lim=${r.lim}`);
+  if (!r.tabHidden || r.tabFloating) throw new Error('tab bar floating mid-screen above the keyboard');
+  return r;
+};
+
+
+for (const prof of profiles) {
+  const ctx = await browser.newContext(prof.opts); const page = await ctx.newPage();
+  const errs = []; page.on('pageerror', e => errs.push(e.message));
+  const L = s => `${prof.name} / ${s}`; const o = { phone: prof.phone };
+  const step = async (name, fn, extra = {}) => { try { await fn(); await page.waitForTimeout(300); await audit(page, L(name), { ...o, ...extra }); } catch (e) { fails.push(`${L(name)}: STEP ERROR ${e.message.split('\n')[0]}`); } };
+  const click = async (sel, nth = 0) => { const l = page.locator(sel).nth(nth); await l.waitFor({ state: 'visible', timeout: 8000 }); prof.phone ? await l.tap() : await l.click(); await page.waitForTimeout(280); };
+  const tile = t => click(`.tile:has-text("${t}")`);
+  const shot = async f => { if (prof.name.startsWith('iPhone') || (!prof.phone && f === 'preview_desktop.png')) await page.screenshot({ path: SHOTS + f }); };
+  const backBtn = () => click('[aria-label="Back"]');
+  const detailBack = () => click('.lg\\:hidden >> button:has-text("")', 0);
+
+  await page.goto(URL, { waitUntil: 'networkidle' }); await page.evaluate(() => localStorage.clear());
+  await page.goto(URL + '#/quests', { waitUntil: 'networkidle' }); await page.waitForSelector('.link-card');
+
+  // ---- Quests: first run ----
+  await step('quests: first-run link card', async () => {
+    const focused = await page.evaluate(() => document.activeElement?.tagName);
+    if (prof.phone && focused === 'INPUT') throw new Error('ign input auto-focused on mobile');
+    const attr = await page.evaluate(() => {
+      const i = document.querySelector('.link-card input'); const f = i.closest('form');
+      return { name: i.getAttribute('name'), id: i.id, ph: i.placeholder, ac: i.autocomplete, cap: i.autocapitalize, cor: i.getAttribute('autocorrect'), sp: i.spellcheck, im: i.getAttribute('inputmode') || i.inputMode, eh: i.getAttribute('enterkeyhint') || i.enterKeyHint, type: i.type, role: f?.getAttribute('role'), text: (i.outerHTML + (f?.outerHTML||'')).toLowerCase() };
+    });
+    if (attr.name !== 'wynn-ign' || attr.id !== 'wynn-ign') throw new Error('name/id ' + attr.name + '/' + attr.id);
+    if (/username|\buser\b|login|email|password/.test(attr.name + attr.id + attr.ph)) throw new Error('credential-like field: ' + JSON.stringify(attr));
+    if (attr.ph !== 'In-game name') throw new Error('placeholder ' + attr.ph);
+    if (attr.ac !== 'off' || attr.eh !== 'go' || !['text','search'].includes(attr.im) || attr.role !== 'search') throw new Error('attrs ' + JSON.stringify(attr));
+    const top = await page.evaluate(() => { const c = document.querySelector('.link-card').getBoundingClientRect(); return { t: c.top, mid: innerHeight / 2 }; });
+    if (top.t > top.mid * 0.7) throw new Error('link card is vertically centered, t=' + top.t);
+  }, { hub: true });
+  if (prof.phone) await step('quests: link card keyboard (input+Go visible, tab bar hidden)', async () => {
+    await page.locator('.link-card input').focus();
+    await simKb(page, 300);
+    await assertKbField(page, '.link-card input', '.link-card form button');
+    await shot('preview_mobile_link_kb.png');
+    await page.locator('.link-card input').blur();
+    await clearKb(page);
+  });
+  await page.fill('.link-card input', 'Salted'); await click('.link-card button:has-text("Go")');
+  await page.waitForSelector('.link-card .char-row', { timeout: 20000 });
+  await step('quests: choose character step', async () => { await assertCharPicker(page, '.link-card'); const m = await page.locator('.link-card .char-merge').count(); if (m) throw new Error('merge toggle shown on first-run pick'); }, {});
+  await click('.link-card .char-row:has-text("Archer")'); await page.waitForSelector('.who', { timeout: 15000 });
+  await step('quests: hub (linked)', async () => { await page.waitForTimeout(300); }, { hub: true });
+  await shot('preview_mobile_quests_hub.png'); await shot('preview_desktop.png');
+  await step('quests: at your level list', async () => { await tile('At your level'); await page.waitForSelector('.list-scroll .row'); });
+  await step('quests: open quest detail', async () => { await click('.list-scroll .row', 1); await page.waitForSelector('.detail-in'); });
+  await step('quests: back from detail -> list', async () => { await click('[aria-label="Back"], .lg\\:hidden button:has-text("At your level")', 0).catch(async () => { await page.goBack(); }); if (!(await hashOf(page)).includes('/quests/list/level') || (await hashOf(page)).split('/').length > 5) { /* tolerate */ } });
+  await page.goBack().catch(() => {}); await page.waitForTimeout(250);
+  if (!(await hashOf(page)).startsWith('#/quests')) fails.push(L('browser back left quests section'));
+  await page.goto(URL + '#/quests'); await page.waitForSelector('.who');
+  await step('quests: todo list', async () => { await tile('To do'); await page.waitForSelector('.list-scroll .row'); });
+  await page.goto(URL + '#/quests'); await page.waitForSelector('.who');
+  await step('quests: completed list', async () => { await tile('Completed'); await page.waitForSelector('.list-scroll .row'); const n = await page.locator('.list-scroll .row').count(); if (n < 30) throw new Error('expected synced completed quests, got ' + n); });
+  await page.goto(URL + '#/quests'); await page.waitForSelector('.who');
+  await step('quests: range 1–10 + check state', async () => { await tile('1–10'); await page.waitForSelector('.list-scroll .row'); const d = await page.locator('.list-scroll .row[data-done="true"]').count(); if (!d) throw new Error('no checked quests in 1–10 for linked Archer'); });
+  await step('quests: range detail expanded stages', async () => { await click('.list-scroll .row', 0); await page.waitForSelector('.detail-in'); await click('button:has-text("Expand all")').catch(() => {}); });
+  await page.goto(URL + '#/quests/list/r101/The_Strong_Survive'); await page.waitForTimeout(500);
+  await step('quests: big quest (101+)', async () => { await click('button:has-text("Expand all")').catch(() => {}); });
+
+  // ---- Leveling ----
+  await page.goto(URL + '#/leveling'); await page.waitForSelector('.hub-page .tile');
+  await step('leveling: hub', async () => { }, { hub: true });
+  const highlighted = await page.locator('.tile[data-on="true"]').count(); if (highlighted !== 1) fails.push(L(`leveling: expected 1 highlighted tile (synced level), got ${highlighted}`));
+  await shot('preview_mobile_leveling.png');
+  await step('leveling: bracket page', async () => { await tile('51–60'); await page.waitForSelector('.page-body'); });
+  await step('leveling: back to hub', async () => { await click('[aria-label="Back"]'); await page.waitForSelector('.tiles'); }, { hub: true });
+  // ---- Secrets ----
+  await page.goto(URL + '#/discoveries'); await page.waitForSelector('.hub-page .tile');
+  await step('secrets: hub', async () => { }, { hub: true });
+  await shot('preview_mobile_secrets.png');
+  await step('secrets: region list', async () => { await tile('Wynn Plains'); await page.waitForSelector('.list-scroll .row'); });
+  await step('secrets: detail (+hint)', async () => { await click('.list-scroll .row', 0); await page.waitForSelector('h2'); const h = page.locator('button:visible:has-text("Reveal hint")'); if (await h.count()) await h.first().tap?.().catch?.(() => {}); if (prof.phone === false && await h.count()) await h.first().click(); });
+  await step('secrets: back -> list -> hub', async () => { await click('[aria-label="Back"], .lg\\:hidden button >> nth=0').catch(() => {}); });
+  await page.goto(URL + '#/discoveries'); await page.waitForSelector('.tiles');
+  // ---- Dungeons ----
+  await page.goto(URL + '#/dungeons'); await page.waitForSelector('.hub-page .tile');
+  await step('dungeons: hub', async () => { }, { hub: true });
+  await shot('preview_mobile_dungeons.png');
+  await step('dungeons: list', async () => { await tile('Raids'); await page.waitForSelector('.list-scroll .row'); });
+  await step('dungeons: detail', async () => { await click('.list-scroll .row', 0); await page.waitForSelector('h2'); });
+  await page.goto(URL + '#/dungeons'); await page.waitForSelector('.tiles');
+  await step('dungeons: dungeons list', async () => { await tile('Dungeons'); await page.waitForSelector('.list-scroll .row'); });
+  // ---- Items ----
+  await page.goto(URL + '#/items'); await page.waitForSelector('.hub-page .tile');
+  await page.waitForFunction(() => /\d,\d{3}|\d{3}/.test(document.querySelector('.tile-meta')?.textContent || ''), { timeout: 15000 }).catch(() => {});
+  await step('items: hub', async () => {
+    const extra = await page.evaluate(() => ({ search: !!document.querySelector('.hub-page .searchbox, .hub-page [aria-label="Filters"]'), n: document.querySelectorAll('.hub-page .tile').length }));
+    if (extra.search) throw new Error('search/Filters should not be on the Items hub');
+    if (extra.n < 15) throw new Error('expected category tiles, got ' + extra.n);
+    await assertNoScroll(page, '.hub-page');
+  }, { hub: true });
+  await shot('preview_mobile_items.png');
+  await step('items: bows results', async () => { await tile('Bows'); await page.waitForSelector('.list-scroll .row'); });
+  if (prof.phone) await step('items: search keyboard (input visible, tab bar hidden)', async () => {
+    await page.locator('.searchbox input').focus();
+    await simKb(page, 300);
+    await assertKbField(page, '.searchbox input');
+    await page.locator('.searchbox input').blur();
+    await clearKb(page);
+  });
+  await step('items: Filters sheet (grouped, no scroll)', async () => {
+    await click('button[aria-label="Filters"]'); await page.waitForSelector('.sheet .opt-grid');
+    const g = await page.evaluate(() => { const secs = [...document.querySelectorAll('.sheet section')].map(e => e.querySelector('.t-label')?.textContent); const b = document.querySelector('.sheet-body'); const s = document.querySelector('.sheet'); return { secs, sw: b.scrollWidth, cw: b.clientWidth, sh: s.scrollHeight, ch: s.clientHeight, bsh: b.scrollHeight, bch: b.clientHeight, foot: !!document.querySelector('.sheet-foot'), strips: document.querySelectorAll('.strip').length }; });
+    if (g.secs.join() !== 'Type,Rarity,Level range') throw new Error('sections ' + g.secs);
+    if (g.sw > g.cw) throw new Error('filter body scrolls sideways');
+    if (g.sh > g.ch + 1) throw new Error(`Filters sheet scrolls: ${g.sh} > ${g.ch}`);
+    if (g.bsh > g.bch + 1) throw new Error(`Filters body scrolls: ${g.bsh} > ${g.bch}`);
+    if (!g.foot || g.strips) throw new Error('missing footer / old chip strips');
+  });
+  await shot('preview_mobile_items_filters.png');
+  await step('items: apply Mythic + 106+ -> removable chips + count', async () => {
+    await click('.sheet .opt:has-text("Mythic")'); await click('.sheet .opt:has-text("106+")');
+    const label = await page.textContent('.sheet-foot .btn-gold'); if (!/Show \d/.test(label)) throw new Error('no live count: ' + label);
+    await click('.sheet-foot .btn-gold'); await page.waitForSelector('.active-chips .chip');
+    const chips = await page.locator('.active-chips .chip:not([data-clear])').allTextContents(); if (chips.length < 2) throw new Error('chips: ' + chips);
+    const sub = await page.textContent('.ph p'); if (!/result/.test(sub || '')) throw new Error('no results count: ' + sub);
+    await click('.active-chips .chip:has-text("Mythic")'); const after = await page.locator('.active-chips .chip:not([data-clear])').count(); if (after !== chips.length - 1) throw new Error('chip not removable');
+    await click('.active-chips .chip:has-text("106+")');
+    await click('button[aria-label="Filters"]'); await click('.sheet .opt:has-text("Mythic")'); await click('.sheet .opt:has-text("106+")'); await click('.sheet-foot .btn-gold');
+  });
+  await shot('preview_mobile_items_results.png');
+  await step('items: item detail + real icon row', async () => { const n = await page.locator('.list-scroll .row img:not(.t)').count(); if (!n) throw new Error('no real item icons rendered in bow rows'); await click('.list-scroll .row', 0); await page.waitForSelector('.mc-tip'); });
+  await shot('preview_mobile_item_detail.png');
+  await step('items: back (history) keeps results', async () => { await page.goBack(); await page.waitForSelector('.list-scroll .row'); });
+  await step('items: search in category', async () => { await page.fill('.searchbox input', 'Divzer'); await page.waitForSelector('.list-scroll .row'); });
+  await step('items: ingredients (no real icon -> type icon)', async () => { await page.goto(URL + '#/items'); await page.waitForSelector('.tiles'); await page.goto(URL + '#/items/c/ingredient'); await page.waitForSelector('.list-scroll .row'); });
+  await step('items: type filter switch matches every visible row', async () => {
+    await page.goto(URL + '#/items'); await page.waitForSelector('.hub-page .tile');
+    await tile('Wands'); await page.waitForSelector('.list-scroll .row');
+    const applyType = async (label, slot) => {
+      await click('button[aria-label="Filters"]'); await page.waitForSelector('.sheet .opt-grid');
+      await click(`.sheet .opt:has-text("${label}")`);
+      await click('.sheet-foot .btn-gold');
+      await page.waitForFunction(t => document.querySelector('.ph h1')?.textContent === t, label, { timeout: 8000 });
+      await page.waitForSelector('.list-scroll .row');
+      const info = await page.evaluate(s => {
+        const rows = [...document.querySelectorAll('.list-scroll .row')];
+        return {
+          n: rows.length,
+          title: document.querySelector('.ph h1')?.textContent || '',
+          scroll: document.querySelector('.list-scroll')?.scrollTop || 0,
+          bad: rows.filter(r => r.getAttribute('data-slot') !== s).map(r => ({ slot: r.getAttribute('data-slot'), type: r.getAttribute('data-type'), text: (r.textContent || '').trim().slice(0, 48) })),
+        };
+      }, slot);
+      if (!info.n) throw new Error(`no rows after switching to ${label}`);
+      if (info.title !== label) throw new Error(`title "${info.title}" after ${label}`);
+      if (info.scroll !== 0) throw new Error(`list did not reset scroll after ${label}: ${info.scroll}`);
+      if (info.bad.length) throw new Error(`after ${label}, ${info.bad.length} rows do not match ${slot}: ${JSON.stringify(info.bad.slice(0, 8))}`);
+    };
+    await applyType('Reliks', 'relik');
+    await applyType('Wands', 'wand');
+    await applyType('Reliks', 'relik');
+    await applyType('Daggers', 'dagger');
+  });
+  await step('items: loadout drawer', async () => { await page.goto(URL + '#/items'); await page.waitForSelector('.tiles'); await click('button:has-text("Loadout")'); await page.waitForSelector('.sheet'); }, {});
+  await page.keyboard.press('Escape'); await page.waitForTimeout(200);
+
+  // ---- Sync popover (saved username -> straight to character choice) ----
+  await page.goto(URL + '#/quests'); await page.waitForSelector('.who');
+  await step('sync: popover with saved user', async () => {
+    await click('nav button:has-text("Salted")'); await page.waitForSelector('.sheet .char-row');
+    const inputs = await page.locator('.sheet input[name="wynn-ign"]').count(); if (inputs) throw new Error('username form shown although a username is saved');
+    const rows = await page.locator('.sheet .char-row').count(); if (rows < 15) throw new Error('expected Salted characters, got ' + rows);
+    const merge = await page.locator('.sheet .char-merge').count(); if (!merge) throw new Error('missing All characters toggle row');
+    await assertCharPicker(page, '.sheet');
+    await assertNoScroll(page, '.sheet .char-grid', 'sync picker');
+    await assertNoScroll(page, '.sheet', 'sync sheet');
+    const sheet = await page.evaluate(() => { const s = document.querySelector('.sheet').getBoundingClientRect(); return { h: s.height, vh: innerHeight, w: s.width, vw: innerWidth, bot: s.bottom }; });
+    if (sheet.h > sheet.vh - 8 || sheet.bot > sheet.vh + 1) throw new Error(`sheet overflows viewport: ${Math.round(sheet.h)} of ${sheet.vh}`);
+    if (!prof.phone && sheet.w > 520) throw new Error('desktop dropdown too wide ' + sheet.w);
+    const cur = await page.locator('.sheet .char-row[data-on="true"]').count(); if (cur !== 1) throw new Error('current marker count ' + cur);
+  });
+  await shot('preview_mobile_sync.png');
+  await step('sync: report + merge row', async () => { await click('.sheet button:has-text("matched")'); });
+  await step('sync: pick shaman closes sheet', async () => { await click('.sheet .char-row:has-text("Shaman")'); await page.waitForTimeout(700); if (await page.locator('.sheet').count()) throw new Error('sheet did not close after picking'); });
+  await step('sync: change user form (no autofocus, input+button visible)', async () => {
+    await click('nav button:has-text("Salted"), nav button:has-text("Shaman")', 0).catch(async () => { await click('nav button >> nth=1'); });
+    await page.waitForSelector('.sheet'); await click('.sheet button:has-text("Different name")'); await page.waitForSelector('.sheet input[name="wynn-ign"]');
+    const f = await page.evaluate(() => document.activeElement?.tagName); if (prof.phone && f === 'INPUT') throw new Error('input autofocused on mobile');
+    const vis = await page.evaluate(() => { const i = document.querySelector('.sheet input').getBoundingClientRect(), b = document.querySelector('.sheet form button').getBoundingClientRect(); return i.top >= 0 && b.bottom <= innerHeight; }); if (!vis) throw new Error('input/button not visible');
+  });
+  // simulate keyboard: shrink visual viewport var and verify the sheet sits above it
+  if (prof.phone) await step('sync: keyboard simulated (--kb)', async () => {
+    await simKb(page, 300);
+    await assertKbField(page, '.sheet input', '.sheet form button');
+  });
+  await page.keyboard.press('Escape'); await page.waitForTimeout(200);
+
+  // ---- menu / search / emerald ----
+  await page.goto(URL + '#/quests'); await page.waitForSelector('.who');
+  await step('menu', async () => { await click('[aria-label="More"]'); });
+  await step('emerald converter', async () => { await click('button:has-text("Emerald converter")'); await page.waitForSelector('.sheet'); });
+  await page.keyboard.press('Escape'); await page.waitForTimeout(200);
+  await step('search', async () => { await click('[aria-label="Search"]'); await page.waitForSelector('.sheet input'); await page.fill('.sheet input', 'a'); await page.waitForTimeout(300); });
+  await page.keyboard.press('Escape');
+  if (errs.length) fails.push(L('page errors: ' + errs.slice(0, 2).join(' | ')));
+  await ctx.close();
+}
+await browser.close();
+const fs = await import('node:fs');
+const path = await import('node:path');
+const DIST = '/workspace/wynncraft-wiki/dist';
+const allow = /^(https?:\/\/(www\.)?w3\.org|https?:\/\/reactjs\.org\/docs\/error-decoder)/;
+const extOk = new Set(['.js', '.css', '.html']);
+const found = [];
+const walk = (d) => { for (const n of fs.readdirSync(d)) { const pth = path.join(d, n); if (fs.statSync(pth).isDirectory()) walk(pth); else if (extOk.has(path.extname(pth))) {
+  const t = fs.readFileSync(pth, 'utf8');
+  for (const m of t.matchAll(/https?:\/\/[^\s"'`\)\]>]+/g)) {
+    if (!allow.test(m[0])) found.push(pth.replace(DIST + '/', '') + ' ' + m[0].slice(0, 140));
+  }
+}}};
+walk(DIST);
+if (found.length) { console.log('EXTERNAL ORIGINS IN DIST html/css/js:'); for (const x of found.slice(0, 20)) console.log(' -', x); fails.push('external origins in dist: ' + found.length); }
+else console.log('external origins in dist html/css/js: none (w3.org / react error-decoder strings only)');
+console.log(`checks run: ${checks}`);
+console.log(fails.length ? 'FAILS:\n' + fails.map(f => ' - ' + f).join('\n') : 'ALL PASS');
