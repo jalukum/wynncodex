@@ -7,7 +7,7 @@ import { Collapse } from './Disclose';
 export function SignInButton({ label, returnTo, className = '' }: { label?: string; returnTo?: string; className?: string }) {
   const [busy, setBusy] = useState(false); const [err, setErr] = useState('');
   const ready = oauthReady();
-  const go = async () => { setBusy(true); setErr(''); try { await signIn(returnTo); } catch (e: any) { setErr(e.message); setBusy(false); } };
+  const go = async () => { setBusy(true); setErr(''); try { await signIn(returnTo); } catch (e: any) { setErr(e.message); } setBusy(false); };
   return <>
     <button type="button" className={`btn btn-gold signin-btn ${className}`} disabled={busy || !ready} onClick={go}>
       <Icon n="user" s={16} />
